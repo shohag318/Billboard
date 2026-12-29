@@ -57,11 +57,9 @@ function MainAppLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F5F6F3] text-[#0F1B15] font-sans relative">
-      <div className="relative z-40">
-        <Navbar />
-      </div>
+      <Navbar />
 
-      <main className="flex-1 relative z-10 pb-20 md:pb-0">
+      <main className="flex-1 relative z-10 pt-16 pb-20 md:pb-0">
         <BillboardShowcase />
       </main>
 

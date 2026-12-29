@@ -17,6 +17,7 @@ import {
   Cpu,
   Sparkles,
   Home,
+  Navigation,
 } from 'lucide-react';
 import BrandMark from './common/BrandMark';
 
@@ -53,24 +54,34 @@ export default function Navbar() {
     categories,
     selectedCategory,
     setSelectedCategory,
+    searchQuery,
+    setSearchQuery,
+    isNearbyActive,
+    isLocating,
+    requestNearbyLocation,
     language,
     setLanguage,
     t,
   } = useBillboard();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        document.getElementById('deals')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.setTimeout(() => document.getElementById('billboard-search')?.focus(), 350);
+        if (window.innerWidth < 640) {
+          setMobileSearchOpen(true);
+        }
+        window.setTimeout(() => searchInputRef.current?.focus(), 50);
       }
       if (event.key === 'Escape') {
         setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
         setUserMenuOpen(false);
       }
     };
@@ -88,10 +99,10 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, [userMenuOpen]);
 
-  const scrollToSearch = () => {
-    setMobileMenuOpen(false);
-    document.getElementById('deals')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    window.setTimeout(() => document.getElementById('billboard-search')?.focus(), 350);
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setMobileSearchOpen(false);
+    document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleSelectCategory = (categoryId) => {
@@ -100,11 +111,16 @@ export default function Navbar() {
     document.getElementById('deals')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleNearMy = () => {
+    requestNearbyLocation();
+    document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const liveOffers = (offers || []).filter((o) => o.status !== 'inactive' && o.active !== false);
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-[#E5EAE6]/80 bg-white/90 backdrop-blur-xl text-[#10231A]">
+    <header className="fixed top-0 inset-x-0 z-40 border-b border-[#E5EAE6]/80 bg-white/95 backdrop-blur-xl text-[#10231A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -121,7 +137,71 @@ export default function Navbar() {
           </a>
         </div>
 
+        {/* Live search input in header (tablet & desktop) */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          className="hidden sm:flex flex-1 max-w-md mx-2 items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
+        >
+          <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
+          <input
+            ref={searchInputRef}
+            id="billboard-search"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.label')}
+            className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label={t('search.clear')}
+              className="p-0.5 text-[#5F6B64] hover:text-[#10231A]"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </form>
+
         <div className="flex items-center gap-2">
+          {/* Mobile search toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen((open) => !open)}
+            aria-label={t('nav.searchDeals')}
+            aria-expanded={mobileSearchOpen}
+            className={`sm:hidden inline-flex items-center justify-center h-10 w-10 rounded-full border transition ${
+              mobileSearchOpen
+                ? 'bg-[#10231A] text-white border-[#10231A]'
+                : 'bg-white/70 text-[#10231A] border-[#DDE3DE]'
+            }`}
+          >
+            {mobileSearchOpen ? <X className="w-4 h-4" /> : <Search className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNearMy}
+            disabled={isLocating}
+            aria-pressed={isNearbyActive}
+            className={`hidden md:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full text-sm font-bold border transition disabled:opacity-70 ${
+              isNearbyActive
+                ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
+                : 'bg-white/70 text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50'
+            }`}
+            title={t('search.nearMeTitle')}
+          >
+            {isLocating ? (
+              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Navigation className={`w-4 h-4 ${isNearbyActive ? 'fill-white' : 'text-[#0E7A53]'}`} />
+            )}
+            <span>{isLocating ? t('search.locating') : isNearbyActive ? t('search.nearMeOn') : t('search.nearMe')}</span>
+          </button>
+
           {/* Language toggle: English / Bengali */}
           <div
             className="inline-flex items-center h-10 p-1 rounded-full border border-[#DDE3DE] bg-white/70 text-[11px] font-bold"
@@ -153,15 +233,6 @@ export default function Navbar() {
               বাংলা
             </button>
           </div>
-
-          <button
-            onClick={scrollToSearch}
-            className="hidden sm:inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#DDE3DE] bg-white/70 text-[#5F6B64] hover:text-[#10231A] hover:border-[#10231A]/30 text-sm font-medium transition"
-            aria-label={t('nav.searchDeals')}
-          >
-            <Search className="w-4 h-4" />
-            <span className="hidden md:inline">{t('nav.searchDeals')}</span>
-          </button>
 
           {currentUser ? (
             <div className="relative" ref={userMenuRef}>
@@ -218,6 +289,38 @@ export default function Navbar() {
           )}
         </div>
       </div>
+
+      {/* Mobile expandable search bar under fixed header */}
+      {mobileSearchOpen && (
+        <div className="sm:hidden border-t border-[#E5EAE6] bg-white px-4 py-2.5 animate-fade-in">
+          <form
+            onSubmit={handleSearchSubmit}
+            role="search"
+            className="flex items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
+          >
+            <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('search.placeholder')}
+              aria-label={t('search.label')}
+              autoFocus
+              className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={t('search.clear')}
+                className="p-0.5 text-[#5F6B64] hover:text-[#10231A]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </form>
+        </div>
+      )}
     </header>
 
       {/* Mobile left-side menu drawer: All Categories list only */}

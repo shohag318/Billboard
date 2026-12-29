@@ -501,6 +501,18 @@ export function BillboardProvider({ children }) {
     }));
   };
 
+  const incrementOfferViews = (id) => {
+    setOffers(prev => prev.map(offer => {
+      if (offer.id === id) {
+        const baseViews = typeof offer.viewsCount === 'number'
+          ? offer.viewsCount
+          : (offer.claimsCount || 0) * 5;
+        return { ...offer, viewsCount: baseViews + 1 };
+      }
+      return offer;
+    }));
+  };
+
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
@@ -694,6 +706,7 @@ export function BillboardProvider({ children }) {
         toggleVerifyOffer,
         deleteOffer,
         claimOffer,
+        incrementOfferViews,
         resetToSampleOffers,
         searchQuery,
         setSearchQuery,

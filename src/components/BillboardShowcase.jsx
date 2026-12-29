@@ -9,8 +9,10 @@ import {
   Layers,
   X,
   RotateCcw,
-  Navigation,
   Flame,
+  Percent,
+  Eye,
+  TrendingUp,
   ArrowRight,
   Sparkles,
   Clock,
@@ -21,7 +23,22 @@ import {
   Zap,
   ChevronDown,
   Check,
+  Utensils,
+  ShoppingBag,
+  Cpu,
+  Home,
+  LayoutList,
 } from 'lucide-react';
+
+const CATEGORY_ICONS = {
+  Flame,
+  Tag,
+  Utensils,
+  ShoppingBag,
+  Cpu,
+  Sparkles,
+  Home,
+};
 
 function isClearanceOffer(offer) {
   const tag = (offer.tag || '').toLowerCase();
@@ -30,6 +47,70 @@ function isClearanceOffer(offer) {
     tag.includes('clearance') ||
     tag.includes('stock') ||
     tag.includes('overstock')
+  );
+}
+
+function getDiscountValue(offer) {
+  return offer.discountPercent || parseInt(offer.discount, 10) || 0;
+}
+
+function getViewsValue(offer) {
+  return typeof offer.viewsCount === 'number'
+    ? offer.viewsCount
+    : (offer.claimsCount || 0) * 5;
+}
+
+function getPopularityScore(offer) {
+  return (offer.claimsCount || 0) * 10 + (offer.rating || 0) * 20;
+}
+
+function HomeShowcaseSection({
+  id,
+  ariaLabel,
+  badgeIcon: BadgeIcon,
+  badgeClassName,
+  badgeText,
+  title,
+  subtitle,
+  actionLabel,
+  onAction,
+  offers,
+  keyPrefix,
+  accentBarClassName,
+}) {
+  if (!offers || offers.length === 0) return null;
+
+  return (
+    <section id={id} aria-label={ariaLabel} className="scroll-mt-24">
+      <div className="relative overflow-hidden rounded-3xl bg-white border border-[#E5EAE6] p-5 sm:p-6 shadow-card">
+        <div className={`pointer-events-none absolute inset-x-0 top-0 h-1 ${accentBarClassName}`} />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+          <div>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider ${badgeClassName}`}>
+              <BadgeIcon className="w-3 h-3" /> {badgeText}
+            </span>
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-2.5 text-[#10231A]">
+              {title}
+            </h2>
+            <p className="text-sm text-[#5F6B64] mt-1 max-w-xl">
+              {subtitle}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onAction}
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-[#DDE3DE] text-xs font-bold text-[#10231A] hover:border-[#10231A] hover:bg-[#F5F6F3] transition shrink-0"
+          >
+            {actionLabel} <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {offers.slice(0, 4).map((offer) => (
+            <BillboardCard key={`${keyPrefix}-${offer.id}`} offer={offer} compact />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -54,8 +135,6 @@ export default function BillboardShowcase() {
     handlePostOfferClick,
     isNearbyActive,
     setIsNearbyActive,
-    isLocating,
-    requestNearbyLocation,
     userLocation,
     t,
   } = useBillboard();
@@ -81,6 +160,46 @@ export default function BillboardShowcase() {
     () => offersWithDistance.filter(isClearanceOffer),
     [offersWithDistance]
   );
+
+  const bigDiscountOffers = useMemo(
+    () => [...offersWithDistance].sort((a, b) => getDiscountValue(b) - getDiscountValue(a)),
+    [offersWithDistance]
+  );
+
+  const mostVisitedOffers = useMemo(
+    () => [...offersWithDistance].sort((a, b) => getViewsValue(b) - getViewsValue(a)),
+    [offersWithDistance]
+  );
+
+  const [nowMs] = useState(() => Date.now());
+
+  const mostPopularOffers = useMemo(
+    () => [...offersWithDistance].sort((a, b) => getPopularityScore(b) - getPopularityScore(a)),
+    [offersWithDistance]
+  );
+
+  const lastDayOffers = useMemo(() => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const withinDay = offersWithDistance
+      .filter((offer) => {
+        const remaining = Date.parse(offer.expiresAt) - nowMs;
+        return !Number.isNaN(remaining) && remaining > 0 && remaining <= dayMs;
+      })
+      .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+    if (withinDay.length > 0) return withinDay;
+
+    const upcoming = offersWithDistance
+      .filter((offer) => {
+        const remaining = Date.parse(offer.expiresAt) - nowMs;
+        return !Number.isNaN(remaining) && remaining > 0;
+      })
+      .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+    if (upcoming.length > 0) return upcoming;
+
+    return [...offersWithDistance].sort(
+      (a, b) => (Date.parse(a.expiresAt) || 0) - (Date.parse(b.expiresAt) || 0)
+    );
+  }, [offersWithDistance, nowMs]);
 
   // Filter dropdowns (open downward below the field)
   const [openFilter, setOpenFilter] = useState(null);
@@ -138,9 +257,13 @@ export default function BillboardShowcase() {
         }
         if (sortBy === 'newest') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
         if (sortBy === 'discount') {
-          const discountA = parseInt(a.discount, 10) || a.discountPercent || 0;
-          const discountB = parseInt(b.discount, 10) || b.discountPercent || 0;
-          return discountB - discountA;
+          return getDiscountValue(b) - getDiscountValue(a);
+        }
+        if (sortBy === 'visited') {
+          return getViewsValue(b) - getViewsValue(a);
+        }
+        if (sortBy === 'popular') {
+          return getPopularityScore(b) - getPopularityScore(a);
         }
         if (sortBy === 'ending') return new Date(a.expiresAt) - new Date(b.expiresAt);
         return 0;
@@ -168,6 +291,8 @@ export default function BillboardShowcase() {
     selectedDistrict !== 'all' ||
     locationQuery !== 'all' ||
     isNearbyActive;
+
+  const showResultsBoard = selectedCategory !== 'all' || hasOtherFilters || sortBy !== 'newest';
 
   const uniqueShops = new Set(liveOffers.map((o) => o.shopName)).size;
   const topDiscount = liveOffers.reduce((max, o) => Math.max(max, o.discountPercent || parseInt(o.discount, 10) || 0), 0);
@@ -355,27 +480,9 @@ export default function BillboardShowcase() {
         <form
           ref={searchPanelRef}
           onSubmit={handleSearchSubmit}
-          className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1.3fr_0.75fr_0.75fr_0.75fr_auto_auto] gap-2"
+          className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] gap-2"
           role="search"
         >
-          <label className="col-span-2 lg:col-span-1 flex items-center gap-2.5 h-12 px-3.5 rounded-2xl bg-[#F5F6F3] border border-transparent focus-within:border-[#0E7A53] focus-within:bg-white transition">
-            <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
-            <input
-              id="billboard-search"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('search.placeholder')}
-              className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
-              aria-label={t('search.label')}
-            />
-            {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery('')} aria-label={t('search.clear')} className="p-1 text-[#5F6B64] hover:text-[#10231A]">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </label>
-
           <div className="relative col-span-2 lg:col-span-1 min-w-0">
             <button
               type="button"
@@ -494,119 +601,205 @@ export default function BillboardShowcase() {
           </div>
 
           <button
-            type="button"
-            onClick={requestNearbyLocation}
-            disabled={isLocating}
-            className={`hidden md:inline-flex h-12 px-4 rounded-2xl text-sm font-bold items-center justify-center gap-1.5 border transition ${
-              isNearbyActive
-                ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
-                : 'bg-white text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50'
-            }`}
-            title={t('search.nearMeTitle')}
-          >
-            {isLocating ? (
-              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Navigation className={`w-4 h-4 ${isNearbyActive ? 'fill-white' : 'text-[#0E7A53]'}`} />
-            )}
-            <span>{isLocating ? t('search.locating') : isNearbyActive ? t('search.nearMeOn') : t('search.nearMe')}</span>
-          </button>
-
-          <button
             type="submit"
-            className="col-span-2 md:col-span-1 h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
+            className="col-span-2 lg:col-span-1 h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
           >
             <Search className="w-4 h-4" />
-            <span className="md:hidden lg:inline">{t('search.button')}</span>
+            <span>{t('search.button')}</span>
           </button>
         </form>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-7 sm:pb-14 space-y-12">
-        {/* STOCK CLEARANCE */}
-        {siteConfig?.showClearanceSection !== false && clearanceOffers.length > 0 && selectedCategory === 'all' && (
-          <section aria-label="Stock clearance">
-            <div className="rounded-3xl bg-white border border-[#E5EAE6] p-5 sm:p-6 shadow-card">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider">
-                    <Flame className="w-3 h-3" /> {siteConfig?.clearanceSectionBadge || t('clearance.badge')}
-                  </span>
-                  <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-2.5">
-                    {siteConfig?.clearanceSectionTitle || t('clearance.title')}
-                  </h2>
-                  <p className="text-sm text-[#5F6B64] mt-1 max-w-xl">
-                    {siteConfig?.clearanceSectionSubtitle || t('clearance.subtitle')}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setSelectedCategory('clearance')}
-                  className="self-start sm:self-auto inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-[#DDE3DE] text-xs font-bold hover:border-[#10231A] transition shrink-0"
-                >
-                  {t('clearance.seeAll', { count: clearanceOffers.length })} <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+      <div id="deals-results" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-7 sm:pb-14 scroll-mt-24">
+        <div className="flex items-start gap-6">
+          {/* Desktop left-side All Categories sidebar */}
+          <aside aria-label={t('nav.categories')} className="hidden lg:block w-60 shrink-0 sticky top-20 self-start">
+            <div className="rounded-3xl bg-white border border-[#E5EAE6] shadow-card p-3">
+              <div className="px-3 pt-2 pb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[#0E7A53] border-b border-[#EEF1EE] mb-2">
+                <Layers className="w-3.5 h-3.5" />
+                <span>{t('nav.categories')}</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {clearanceOffers.slice(0, 4).map((offer) => (
-                  <BillboardCard key={`clearance-${offer.id}`} offer={offer} compact />
-                ))}
+              <div className="space-y-1 max-h-[calc(100vh-11rem)] overflow-y-auto pr-0.5">
+                {(categories || []).filter((c) => c.id !== 'clearance').map((category) => {
+                  const isSelected = selectedCategory === category.id;
+                  const Icon = CATEGORY_ICONS[category.icon] || LayoutList;
+                  const count = category.id === 'all'
+                    ? liveOffers.length
+                    : liveOffers.filter((o) => o.category === category.id).length;
+
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(category.id);
+                        document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs font-bold transition ${
+                        isSelected
+                          ? 'bg-[#10231A] text-white shadow-sm'
+                          : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                      }`}
+                    >
+                      <Icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isSelected ? 'text-[#C7F284]' : 'text-[#0E7A53]'
+                        }`}
+                      />
+                      <span className="truncate">{category.name}</span>
+                      <span
+                        className={`ml-auto text-[10px] font-bold rounded-full px-1.5 py-0.5 shrink-0 ${
+                          isSelected ? 'bg-white/15 text-white' : 'bg-[#F5F6F3] text-[#5F6B64]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </section>
+          </aside>
+
+          <div className="flex-1 min-w-0 space-y-8 sm:space-y-10">
+        {/* HOME CURATED SECTIONS: Stock Clearance, Big Discount, Most Visited, Most Popular, Last Day */}
+        {!showResultsBoard && (
+          <div className="space-y-6 sm:space-y-8">
+            {/* Quick-jump section pills */}
+            <nav aria-label="Home sections" className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              {[
+                { id: 'section-clearance', label: t('clearance.title'), icon: Flame, show: siteConfig?.showClearanceSection !== false && clearanceOffers.length > 0, iconClass: 'text-rose-500' },
+                { id: 'section-big-discount', label: t('bigDiscount.title'), icon: Percent, show: bigDiscountOffers.length > 0, iconClass: 'text-[#0E7A53]' },
+                { id: 'section-most-visited', label: t('mostVisited.title'), icon: Eye, show: mostVisitedOffers.length > 0, iconClass: 'text-sky-600' },
+                { id: 'section-most-popular', label: t('mostPopular.title'), icon: TrendingUp, show: mostPopularOffers.length > 0, iconClass: 'text-amber-600' },
+                { id: 'section-last-day', label: t('lastDay.title'), icon: Clock, show: lastDayOffers.length > 0, iconClass: 'text-purple-600' },
+              ]
+                .filter((item) => item.show)
+                .map(({ id, label, icon: Icon, iconClass }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    className="whitespace-nowrap inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-[#DDE3DE] text-xs font-bold text-[#10231A] hover:border-[#0E7A53]/50 hover:bg-[#E6F4EE]/40 transition shrink-0 shadow-xs"
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${iconClass}`} />
+                    <span>{label}</span>
+                  </button>
+                ))}
+            </nav>
+
+            {siteConfig?.showClearanceSection !== false && (
+              <HomeShowcaseSection
+                id="section-clearance"
+                ariaLabel="Stock clearance"
+                badgeIcon={Flame}
+                badgeClassName="bg-rose-50 text-rose-700 border-rose-200"
+                badgeText={siteConfig?.clearanceSectionBadge || t('clearance.badge')}
+                title={siteConfig?.clearanceSectionTitle || t('clearance.title')}
+                subtitle={siteConfig?.clearanceSectionSubtitle || t('clearance.subtitle')}
+                actionLabel={t('clearance.seeAll', { count: clearanceOffers.length })}
+                onAction={() => {
+                  setSelectedCategory('clearance');
+                  document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                offers={clearanceOffers}
+                keyPrefix="clearance"
+                accentBarClassName="bg-gradient-to-r from-rose-500 via-orange-400 to-rose-400"
+              />
+            )}
+
+            <HomeShowcaseSection
+              id="section-big-discount"
+              ariaLabel="Big discount"
+              badgeIcon={Percent}
+              badgeClassName="bg-[#E6F4EE] text-[#0B6243] border-[#0E7A53]/25"
+              badgeText={t('bigDiscount.badge')}
+              title={t('bigDiscount.title')}
+              subtitle={t('bigDiscount.subtitle')}
+              actionLabel={t('bigDiscount.seeAll')}
+              onAction={() => {
+                setSortBy('discount');
+                document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              offers={bigDiscountOffers}
+              keyPrefix="big-discount"
+              accentBarClassName="bg-gradient-to-r from-[#0E7A53] via-[#C7F284] to-[#0E7A53]"
+            />
+
+            <HomeShowcaseSection
+              id="section-most-visited"
+              ariaLabel="Most visited"
+              badgeIcon={Eye}
+              badgeClassName="bg-sky-50 text-sky-700 border-sky-200"
+              badgeText={t('mostVisited.badge')}
+              title={t('mostVisited.title')}
+              subtitle={t('mostVisited.subtitle')}
+              actionLabel={t('mostVisited.seeAll')}
+              onAction={() => {
+                setSortBy('visited');
+                document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              offers={mostVisitedOffers}
+              keyPrefix="most-visited"
+              accentBarClassName="bg-gradient-to-r from-sky-500 via-cyan-400 to-blue-500"
+            />
+
+            <HomeShowcaseSection
+              id="section-most-popular"
+              ariaLabel="Most popular"
+              badgeIcon={TrendingUp}
+              badgeClassName="bg-amber-50 text-amber-800 border-amber-200"
+              badgeText={t('mostPopular.badge')}
+              title={t('mostPopular.title')}
+              subtitle={t('mostPopular.subtitle')}
+              actionLabel={t('mostPopular.seeAll')}
+              onAction={() => {
+                setSortBy('popular');
+                document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              offers={mostPopularOffers}
+              keyPrefix="most-popular"
+              accentBarClassName="bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-400"
+            />
+
+            <HomeShowcaseSection
+              id="section-last-day"
+              ariaLabel="Last day"
+              badgeIcon={Clock}
+              badgeClassName="bg-purple-50 text-purple-700 border-purple-200"
+              badgeText={t('lastDay.badge')}
+              title={t('lastDay.title')}
+              subtitle={t('lastDay.subtitle')}
+              actionLabel={t('lastDay.seeAll')}
+              onAction={() => {
+                setSortBy('ending');
+                document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              offers={lastDayOffers}
+              keyPrefix="last-day"
+              accentBarClassName="bg-gradient-to-r from-purple-500 via-fuchsia-400 to-rose-400"
+            />
+          </div>
         )}
 
-        {/* DEALS */}
-        <section id="deals-results" aria-label="Live deals" className="scroll-mt-24">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0E7A53]">{t('board.theBoard')}</p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-1">
-                {t('board.liveDeals')} <span className="text-[#8A968F] font-bold">({filteredOffers.length})</span>
-              </h2>
-            </div>
-            <label className="inline-flex items-center gap-2 text-xs text-[#5F6B64]">
-              <span className="font-semibold">{t('board.sortBy')}</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="h-10 rounded-full border border-[#DDE3DE] bg-white px-3.5 text-xs font-semibold text-[#10231A] focus:outline-none focus:border-[#0E7A53] cursor-pointer"
-              >
-                <option value="newest">{t('board.newestFirst')}</option>
-                <option value="discount">{t('board.biggestDiscount')}</option>
-                <option value="ending">{t('board.endingSoonest')}</option>
-              </select>
-            </label>
-          </div>
-
-          {/* Category pills */}
-          <div id="categories" className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar scroll-mt-24">
-            {categories.map((category) => {
-              const isSelected = selectedCategory === category.id;
-              const isClearance = category.id === 'clearance';
-              const count = category.id === 'all'
-                ? liveOffers.length
-                : isClearance
-                ? clearanceOffers.length
-                : liveOffers.filter((o) => o.category === category.id).length;
-
-              return (
-                <button
-                  key={category.id}
-                  onClick={() => setSelectedCategory(category.id)}
-                  className={`whitespace-nowrap inline-flex items-center gap-2 h-10 px-4 rounded-full text-xs font-bold border transition shrink-0 ${
-                    isSelected
-                      ? 'bg-[#10231A] text-white border-[#10231A]'
-                      : 'bg-white text-[#5F6B64] border-[#DDE3DE] hover:text-[#10231A] hover:border-[#10231A]/30'
-                  }`}
-                >
-                  {isClearance && <Flame className={`w-3 h-3 ${isSelected ? 'text-[#C7F284]' : 'text-rose-500'}`} />}
-                  {category.name}
-                  <span className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 ${isSelected ? 'bg-white/15 text-white' : 'bg-[#F5F6F3] text-[#5F6B64]'}`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+        {/* FILTERED RESULTS BOARD (hidden on default home page) */}
+        {showResultsBoard && (
+        <section aria-label="Filtered deals" className="scroll-mt-24">
+          <div className="mb-4">
+            <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
+              {selectedCategory !== 'all'
+                ? categories.find((c) => c.id === selectedCategory)?.name || selectedCategory
+                : sortBy === 'discount'
+                ? t('bigDiscount.title')
+                : sortBy === 'visited'
+                ? t('mostVisited.title')
+                : sortBy === 'popular'
+                ? t('mostPopular.title')
+                : sortBy === 'ending'
+                ? t('lastDay.title')
+                : t('search.label')}{' '}
+              <span className="text-[#8A968F] font-bold">({filteredOffers.length})</span>
+            </h2>
           </div>
 
           {/* Nearby banner */}
@@ -735,6 +928,7 @@ export default function BillboardShowcase() {
             )}
           </div>
         </section>
+        )}
 
         {/* HOW IT WORKS */}
         <section id="how-it-works" className="scroll-mt-24">
@@ -777,9 +971,13 @@ export default function BillboardShowcase() {
           </div>
         </section>
 
-        <p className="text-center text-xs text-[#8A968F]">
-          {t('board.showing', { shown: filteredOffers.length, total: liveOffers.length })}
-        </p>
+        {showResultsBoard && (
+          <p className="text-center text-xs text-[#8A968F]">
+            {t('board.showing', { shown: filteredOffers.length, total: liveOffers.length })}
+          </p>
+        )}
+          </div>
+        </div>
       </div>
     </div>
   );

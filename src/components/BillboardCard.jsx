@@ -14,8 +14,13 @@ import {
 import { WhatsAppIcon } from './common/Icons';
 
 export default function BillboardCard({ offer, compact = false }) {
-  const { setSelectedOffer, t } = useBillboard();
+  const { setSelectedOffer, incrementOfferViews, t } = useBillboard();
   const [timeLeft, setTimeLeft] = useState(() => getTimeRemaining(offer.expiresAt));
+
+  const handleOpenOffer = () => {
+    if (incrementOfferViews) incrementOfferViews(offer.id);
+    setSelectedOffer(offer);
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -30,8 +35,8 @@ export default function BillboardCard({ offer, compact = false }) {
 
   return (
     <article
-      onClick={() => setSelectedOffer(offer)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedOffer(offer); } }}
+      onClick={handleOpenOffer}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleOpenOffer(); } }}
       role="button"
       tabIndex={0}
       className="group relative flex flex-col rounded-2xl bg-white border border-[#E5EAE6] shadow-card hover:shadow-lift hover:-translate-y-1 hover:border-[#0E7A53]/30 transition-all duration-200 overflow-hidden cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0E7A53]"
