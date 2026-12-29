@@ -13,6 +13,8 @@ import {
   Zap
 } from 'lucide-react';
 
+const OTHER_LOCATION_VALUE = '__other__';
+
 export default function AuthModal() {
   const { 
     isAuthModalOpen, 
@@ -21,6 +23,7 @@ export default function AuthModal() {
     setAuthModalMode, 
     pendingAction,
     managedLocations,
+    addLocation,
     login, 
     signup,
     t,
@@ -32,6 +35,7 @@ export default function AuthModal() {
     address: '',
     district: '',
     location: '',
+    customLocation: '',
     category: 'food',
     emailOrPhone: '',
     password: '',
@@ -46,9 +50,18 @@ export default function AuthModal() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: null }));
+    setFormData(prev => {
+      if (name === 'location' && value !== OTHER_LOCATION_VALUE) {
+        return { ...prev, location: value, customLocation: '' };
+      }
+      return { ...prev, [name]: value };
+    });
+    if (errors[name] || (name === 'location' && errors.customLocation)) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: null,
+        ...(name === 'location' && value !== OTHER_LOCATION_VALUE ? { customLocation: null } : {})
+      }));
     }
 
     if (name === 'emailOrPhone') {
@@ -92,7 +105,13 @@ export default function AuthModal() {
     if (isSignUp && !formData.shopName.trim()) newErrors.shopName = t('err.shopNameRequired');
     if (isSignUp && !formData.address.trim()) newErrors.address = t('err.addressRequired');
     if (isSignUp && !formData.district.trim()) newErrors.district = t('err.districtRequired');
-    if (isSignUp && !formData.location.trim()) newErrors.location = t('err.locationRequired');
+    if (isSignUp) {
+      if (!formData.location.trim()) {
+        newErrors.location = t('err.locationRequired');
+      } else if (formData.location === OTHER_LOCATION_VALUE && !formData.customLocation.trim()) {
+        newErrors.customLocation = t('err.customLocationRequired');
+      }
+    }
     if (isSignUp) {
       if (!formData.confirmPassword.trim()) {
         newErrors.confirmPassword = t('err.confirmRequired');
@@ -118,12 +137,27 @@ export default function AuthModal() {
     const userPhone = !isEmail ? identifier : '';
 
     if (isSignUp) {
+      let finalLocation = formData.location.trim();
+      if (finalLocation === OTHER_LOCATION_VALUE) {
+        const trimmedCustom = formData.customLocation.trim();
+        const existingMatch = (managedLocations || []).find(
+          (loc) => loc.toLowerCase() === trimmedCustom.toLowerCase()
+        );
+        if (existingMatch) {
+          finalLocation = existingMatch;
+        } else {
+          finalLocation = trimmedCustom;
+          addLocation(trimmedCustom);
+        }
+        setFormData(prev => ({ ...prev, location: finalLocation, customLocation: '' }));
+      }
+
       signup({
         id: `user-${Date.now()}`,
         shopName: formData.shopName,
         address: formData.address.trim(),
         district: formData.district,
-        location: formData.location,
+        location: finalLocation,
         category: formData.category,
         email: userEmail,
         phone: userPhone,
@@ -296,9 +330,33 @@ export default function AuthModal() {
                     {(managedLocations || []).map(loc => (
                       <option key={loc} value={loc}>{loc}</option>
                     ))}
+                    <option value={OTHER_LOCATION_VALUE}>{t('auth.shoppingCenterOther')}</option>
                   </select>
                 </div>
                 {errors.location && <p className="text-xs text-rose-500 mt-1">{errors.location}</p>}
+
+                {formData.location === OTHER_LOCATION_VALUE && (
+                  <div className="mt-2.5 animate-fade-in">
+                    <label className="block text-[11px] font-semibold text-[#0E7A53] uppercase tracking-wider mb-1">
+                      {t('auth.customShoppingCenter')} <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#0E7A53]" />
+                      <input
+                        type="text"
+                        name="customLocation"
+                        value={formData.customLocation}
+                        onChange={handleChange}
+                        placeholder={t('auth.customShoppingCenterPlaceholder')}
+                        autoFocus
+                        className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                          errors.customLocation ? 'border-rose-500' : 'border-[#0E7A53]/50 focus:border-[#0E7A53]'
+                        }`}
+                      />
+                    </div>
+                    {errors.customLocation && <p className="text-xs text-rose-500 mt-1">{errors.customLocation}</p>}
+                  </div>
+                )}
               </div>
 
               <div>
