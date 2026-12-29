@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { INITIAL_OFFERS, CATEGORIES, DEFAULT_LOCATIONS } from '../data/initialOffers';
+import { TRANSLATIONS } from '../data/translations';
 
 import { DEFAULT_SITE_CONFIG } from '../data/themeConfig';
 
@@ -8,6 +9,39 @@ import { DEFAULT_SITE_CONFIG } from '../data/themeConfig';
 const BillboardContext = createContext();
 
 export function BillboardProvider({ children }) {
+  // Language: 'en' (English) or 'bn' (Bengali)
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem('billboard_language') === 'bn' ? 'bn' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('billboard_language', language);
+    } catch (e) {
+      console.error('Failed to save language', e);
+    }
+    document.documentElement.lang = language === 'bn' ? 'bn' : 'en';
+  }, [language]);
+
+  const t = useCallback((key, vars) => {
+    const dict = TRANSLATIONS[language] || TRANSLATIONS.en;
+    let text = dict[key] ?? TRANSLATIONS.en[key] ?? key;
+    if (vars) {
+      Object.keys(vars).forEach((name) => {
+        text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), vars[name]);
+      });
+    }
+    return text;
+  }, [language]);
+
+  const toggleLanguage = useCallback(() => {
+    setLanguage((prev) => (prev === 'en' ? 'bn' : 'en'));
+  }, []);
+
   const [offers, setOffers] = useState(() => {
     try {
       const saved = localStorage.getItem('billboard_offers');
@@ -613,6 +647,10 @@ export function BillboardProvider({ children }) {
       value={{
         offers,
         myOfferIds,
+        language,
+        setLanguage,
+        toggleLanguage,
+        t,
         currentUser,
         shopDisplayName,
         siteConfig,

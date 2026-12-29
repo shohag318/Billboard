@@ -23,6 +23,9 @@ export default function Navbar() {
     setIsMyOffersOpen,
     myOfferIds,
     siteConfig,
+    language,
+    setLanguage,
+    t,
   } = useBillboard();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -69,25 +72,57 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5EAE6]/80 bg-white/90 backdrop-blur-xl text-[#10231A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <a href="#top" aria-label="Billboard home" className="shrink-0 rounded-xl">
+        <a href="#top" aria-label={t('nav.home')} className="shrink-0 rounded-xl">
           <BrandMark />
         </a>
 
         {/* Desktop links */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 text-sm font-semibold">
-          <a href="#deals" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">Live deals</a>
-          <button onClick={scrollToCategories} className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">Categories</button>
-          <a href="#how-it-works" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">For shops</a>
+          <a href="#deals" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.liveDeals')}</a>
+          <button onClick={scrollToCategories} className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.categories')}</button>
+          <a href="#how-it-works" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.forShops')}</a>
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Language toggle: English / Bengali */}
+          <div
+            className="inline-flex items-center h-10 p-1 rounded-full border border-[#DDE3DE] bg-white/70 text-[11px] font-bold"
+            role="group"
+            aria-label="Language"
+          >
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              aria-pressed={language === 'en'}
+              className={`h-full px-2.5 rounded-full transition ${
+                language === 'en'
+                  ? 'bg-[#10231A] text-white'
+                  : 'text-[#5F6B64] hover:text-[#10231A]'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('bn')}
+              aria-pressed={language === 'bn'}
+              className={`h-full px-2.5 rounded-full transition ${
+                language === 'bn'
+                  ? 'bg-[#10231A] text-white'
+                  : 'text-[#5F6B64] hover:text-[#10231A]'
+              }`}
+            >
+              বাংলা
+            </button>
+          </div>
+
           <button
             onClick={scrollToSearch}
             className="hidden sm:inline-flex items-center gap-2 h-10 px-3.5 rounded-full border border-[#DDE3DE] bg-white/70 text-[#5F6B64] hover:text-[#10231A] hover:border-[#10231A]/30 text-sm font-medium transition"
-            aria-label="Search deals"
+            aria-label={t('nav.searchDeals')}
           >
             <Search className="w-4 h-4" />
-            <span className="hidden md:inline">Search deals</span>
+            <span className="hidden md:inline">{t('nav.searchDeals')}</span>
             <span className="hidden md:inline text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#DDE3DE] text-[#8A968F]">⌘K</span>
           </button>
 
@@ -97,7 +132,7 @@ export default function Navbar() {
               className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-[#10231A] text-white text-sm font-bold hover:bg-[#1b3929] active:scale-[0.98] transition shadow-sm"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>{siteConfig?.headerCtaText || 'Post an offer'}</span>
+              <span>{siteConfig?.headerCtaText || t('nav.postOffer')}</span>
             </button>
           )}
 
@@ -106,7 +141,7 @@ export default function Navbar() {
               <button
                 onClick={() => setUserMenuOpen((open) => !open)}
                 className="flex items-center gap-2 h-10 pl-1.5 pr-2.5 rounded-full border border-[#DDE3DE] bg-white hover:border-[#10231A]/30 transition"
-                aria-label="Account menu"
+                aria-label={t('nav.accountMenu')}
               >
                 <span className="w-7 h-7 rounded-full bg-[#0E7A53] text-white flex items-center justify-center text-xs font-bold">
                   {(shopDisplayName || 'S').charAt(0).toUpperCase()}
@@ -128,20 +163,20 @@ export default function Navbar() {
                     onClick={() => { setUserMenuOpen(false); handlePostOfferClick(); }}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium hover:bg-[#F5F6F3] rounded-xl transition"
                   >
-                    <Plus className="w-4 h-4 text-[#0E7A53]" /> Create new offer
+                    <Plus className="w-4 h-4 text-[#0E7A53]" /> {t('nav.createNewOffer')}
                   </button>
                   <button
                     onClick={() => { setUserMenuOpen(false); setIsMyOffersOpen(true); }}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium hover:bg-[#F5F6F3] rounded-xl transition"
                   >
-                    <LayoutList className="w-4 h-4 text-[#0E7A53]" /> My offers {myOfferIds.length > 0 && <span className="ml-auto text-[11px] font-bold text-[#5F6B64]">{myOfferIds.length}</span>}
+                    <LayoutList className="w-4 h-4 text-[#0E7A53]" /> {t('nav.myOffers')} {myOfferIds.length > 0 && <span className="ml-auto text-[11px] font-bold text-[#5F6B64]">{myOfferIds.length}</span>}
                   </button>
                   <div className="h-px bg-[#EEF1EE] my-1" />
                   <button
                     onClick={() => { setUserMenuOpen(false); logout(); }}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition"
                   >
-                    <LogOut className="w-4 h-4" /> Sign out
+                    <LogOut className="w-4 h-4" /> {t('nav.signOut')}
                   </button>
                 </div>
               )}
@@ -151,14 +186,14 @@ export default function Navbar() {
               onClick={() => openAuthModal('login')}
               className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold hover:bg-[#10231A]/5 transition"
             >
-              <LogIn className="w-4 h-4" /> Log in
+              <LogIn className="w-4 h-4" /> {t('nav.login')}
             </button>
           )}
 
           <button
             onClick={() => setMobileMenuOpen((open) => !open)}
             className="lg:hidden p-2.5 rounded-xl hover:bg-[#10231A]/5 transition"
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -170,22 +205,22 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[#E5EAE6] bg-white px-4 pb-5 pt-3 space-y-1 shadow-lg animate-fade-in">
           <a href="#deals" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <Search className="w-4 h-4 text-[#0E7A53]" /> Live deals
+            <Search className="w-4 h-4 text-[#0E7A53]" /> {t('nav.liveDeals')}
           </a>
           <button onClick={scrollToCategories} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <LayoutList className="w-4 h-4 text-[#0E7A53]" /> Browse categories
+            <LayoutList className="w-4 h-4 text-[#0E7A53]" /> {t('nav.browseCategories')}
           </button>
           <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <Store className="w-4 h-4 text-[#0E7A53]" /> For shop owners
+            <Store className="w-4 h-4 text-[#0E7A53]" /> {t('nav.forShopOwners')}
           </a>
 
           {!currentUser && (
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button onClick={() => { openAuthModal('login'); setMobileMenuOpen(false); }} className="py-2.5 rounded-xl border border-[#DDE3DE] text-sm font-semibold">
-                Log in
+                {t('nav.login')}
               </button>
               <button onClick={() => { openAuthModal('signup'); setMobileMenuOpen(false); }} className="py-2.5 rounded-xl bg-[#0E7A53] text-white text-sm font-bold">
-                Sign up free
+                {t('nav.signUpFree')}
               </button>
             </div>
           )}

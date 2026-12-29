@@ -14,7 +14,7 @@ import {
 import { WhatsAppIcon } from './common/Icons';
 
 export default function BillboardCard({ offer, compact = false }) {
-  const { setSelectedOffer } = useBillboard();
+  const { setSelectedOffer, t } = useBillboard();
   const [timeLeft, setTimeLeft] = useState(() => getTimeRemaining(offer.expiresAt));
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function BillboardCard({ offer, compact = false }) {
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10231A]/80 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-white">
             <Clock className={`w-3 h-3 ${timeLeft.hours < 4 ? 'text-rose-300' : 'text-[#C7F284]'}`} />
-            <span>{timeLeft.isExpired ? 'Ended' : timeLeft.formatted}</span>
+            <span>{timeLeft.isExpired ? t('card.ended') : timeLeft.formatted}</span>
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[#10231A]/80 backdrop-blur px-2.5 py-1 text-[11px] font-bold text-white">
             <Star className="w-3 h-3 fill-[#FBBF24] text-[#FBBF24]" />
@@ -79,7 +79,7 @@ export default function BillboardCard({ offer, compact = false }) {
           <Store className="w-3.5 h-3.5 shrink-0 text-[#0E7A53]" />
           <span className="font-semibold truncate text-[#10231A]">{offer.shopName}</span>
           {offer.verified && (
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#0E7A53]" title="Verified shop" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#0E7A53]" title={t('card.verifiedShop')} />
           )}
         </div>
 
@@ -91,12 +91,12 @@ export default function BillboardCard({ offer, compact = false }) {
           <div className="flex flex-wrap items-center gap-1.5 mt-3">
             {offer.offerTypeOnline !== false && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2 py-0.5 text-[10px] font-bold">
-                <Globe className="w-3 h-3" /> Online
+                <Globe className="w-3 h-3" /> {t('card.online')}
               </span>
             )}
             {offer.offerTypeOffline !== false && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#F5F6F3] text-[#5F6B64] px-2 py-0.5 text-[10px] font-bold">
-                <Store className="w-3 h-3" /> In store
+                <Store className="w-3 h-3" /> {t('card.inStore')}
               </span>
             )}
             {offer.buyLinkActive !== false && offer.buyLink && (

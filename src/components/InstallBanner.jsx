@@ -1,7 +1,9 @@
 import React from 'react';
 import { Download, X, Smartphone } from 'lucide-react';
+import { useBillboard } from '../context/BillboardContext';
 
 export default function InstallBanner({ installPrompt, onInstall, onDismiss }) {
+  const { t } = useBillboard();
   if (!installPrompt) return null;
 
   return (
@@ -11,14 +13,14 @@ export default function InstallBanner({ installPrompt, onInstall, onDismiss }) {
           <Smartphone className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-tight">Install Billboard</p>
-          <p className="text-[11px] text-white/70 mt-0.5">Add the app to your phone. It opens like a native app.</p>
+          <p className="text-sm font-bold leading-tight">{t('install.title')}</p>
+          <p className="text-[11px] text-white/70 mt-0.5">{t('install.text')}</p>
         </div>
         <button
           onClick={onInstall}
           className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#C7F284] text-[#10231A] text-xs font-bold hover:bg-[#d6f7a4] transition"
         >
-          <Download className="w-3.5 h-3.5" /> Install
+          <Download className="w-3.5 h-3.5" /> {t('install.button')}
         </button>
         <button onClick={onDismiss} className="shrink-0 p-1 text-white/60 hover:text-white" aria-label="Dismiss install banner">
           <X className="w-4 h-4" />

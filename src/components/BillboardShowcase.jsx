@@ -51,6 +51,7 @@ export default function BillboardShowcase() {
     isLocating,
     requestNearbyLocation,
     userLocation,
+    t,
   } = useBillboard();
 
   // Only active offers appear in the public board.
@@ -169,15 +170,15 @@ export default function BillboardShowcase() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C7F284] opacity-70" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#C7F284]" />
                 </span>
-                {siteConfig?.showcaseBadge || 'Live local deals'}
+                {siteConfig?.showcaseBadge || t('hero.badge')}
               </span>
 
               <h1 className="font-display font-extrabold tracking-[-0.03em] text-4xl sm:text-5xl lg:text-[4rem] leading-[1.02] mt-5">
-                {siteConfig?.showcaseTitle || 'Great deals from shops near you'}<span className="text-[#C7F284]">.</span>
+                {siteConfig?.showcaseTitle || t('hero.title')}<span className="text-[#C7F284]">.</span>
               </h1>
 
               <p className="text-white/70 text-base sm:text-lg leading-relaxed max-w-xl mt-4 sm:mt-5">
-                {siteConfig?.showcaseDescription || 'Find flash discounts from local shops, or put your own offer on the board in under a minute.'}
+                {siteConfig?.showcaseDescription || t('hero.description')}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 mt-6 sm:mt-8">
@@ -185,27 +186,27 @@ export default function BillboardShowcase() {
                   href="#deals-results"
                   className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#C7F284] text-[#10231A] font-display font-extrabold text-sm hover:bg-[#d6f7a4] active:scale-[0.98] transition"
                 >
-                  Explore live deals <ArrowRight className="w-4 h-4" />
+                  {t('hero.explore')} <ArrowRight className="w-4 h-4" />
                 </a>
                 <button
                   onClick={handlePostOfferClick}
                   className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-white/20 bg-white/5 text-white font-bold text-sm hover:bg-white/10 active:scale-[0.98] transition"
                 >
-                  <Plus className="w-4 h-4" /> Post your offer
+                  <Plus className="w-4 h-4" /> {t('hero.postOffer')}
                 </button>
               </div>
 
               <dl className="grid grid-cols-3 gap-4 sm:gap-8 mt-7 pt-6 sm:mt-10 sm:pt-8 border-t border-white/10 max-w-lg">
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">Live offers</dt>
+                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">{t('hero.liveOffers')}</dt>
                   <dd className="font-display font-extrabold text-2xl sm:text-3xl mt-1">{liveOffers.length}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">Local shops</dt>
+                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">{t('hero.localShops')}</dt>
                   <dd className="font-display font-extrabold text-2xl sm:text-3xl mt-1">{uniqueShops}</dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">Top saving</dt>
+                  <dt className="text-[11px] uppercase tracking-wider text-white/50 font-semibold">{t('hero.topSaving')}</dt>
                   <dd className="font-display font-extrabold text-2xl sm:text-3xl mt-1 text-[#C7F284]">{topDiscount ? `${topDiscount}%` : '—'}</dd>
                 </div>
               </dl>
@@ -223,7 +224,7 @@ export default function BillboardShowcase() {
                     </span>
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#10231A]/80 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-white">
                       <Clock className="w-3 h-3 text-[#C7F284]" />
-                      {getTimeRemaining(heroOffer.expiresAt).isExpired ? 'Ended' : getTimeRemaining(heroOffer.expiresAt).formatted}
+                      {getTimeRemaining(heroOffer.expiresAt).isExpired ? t('hero.ended') : getTimeRemaining(heroOffer.expiresAt).formatted}
                     </span>
                   </div>
                   <div className="p-3 pt-4">
@@ -236,7 +237,7 @@ export default function BillboardShowcase() {
                         <MapPin className="w-3.5 h-3.5 text-[#0E7A53] shrink-0" />
                         <span className="truncate">{heroOffer.location || heroOffer.address}</span>
                       </span>
-                      <span className="text-xs font-bold text-[#0E7A53]">Featured</span>
+                      <span className="text-xs font-bold text-[#0E7A53]">{t('hero.featured')}</span>
                     </div>
                   </div>
                 </div>
@@ -246,8 +247,8 @@ export default function BillboardShowcase() {
                     <Zap className="w-4 h-4" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold">Posted in 60 seconds</p>
-                    <p className="text-[11px] text-white/50">No design skills needed</p>
+                    <p className="text-xs font-bold">{t('hero.postedIn')}</p>
+                    <p className="text-[11px] text-white/50">{t('hero.noSkills')}</p>
                   </div>
                 </div>
               </div>
@@ -270,12 +271,12 @@ export default function BillboardShowcase() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search deals, shops or products..."
+              placeholder={t('search.placeholder')}
               className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
-              aria-label="Search deals"
+              aria-label={t('search.label')}
             />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery('')} aria-label="Clear search" className="p-1 text-[#5F6B64] hover:text-[#10231A]">
+              <button type="button" onClick={() => setSearchQuery('')} aria-label={t('search.clear')} className="p-1 text-[#5F6B64] hover:text-[#10231A]">
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
@@ -289,7 +290,7 @@ export default function BillboardShowcase() {
               onChange={(e) => setSelectedCategory(e.target.value)}
               className="w-full bg-transparent text-sm font-medium text-[#10231A] focus:outline-none cursor-pointer truncate"
             >
-              <option value="all">All categories</option>
+              <option value="all">{t('search.allCategories')}</option>
               {categories.filter((c) => c.id !== 'all').map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -304,7 +305,7 @@ export default function BillboardShowcase() {
               onChange={(e) => setLocationQuery(e.target.value)}
               className="w-full bg-transparent text-sm font-medium text-[#10231A] focus:outline-none cursor-pointer truncate"
             >
-              <option value="all">All locations</option>
+              <option value="all">{t('search.allLocations')}</option>
               {availableLocations.map((loc, idx) => (
                 <option key={idx} value={loc}>{loc}</option>
               ))}
@@ -320,14 +321,14 @@ export default function BillboardShowcase() {
                 ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
                 : 'bg-white text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50'
             }`}
-            title="Show shops within 5 km of me"
+            title={t('search.nearMeTitle')}
           >
             {isLocating ? (
               <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
             ) : (
               <Navigation className={`w-4 h-4 ${isNearbyActive ? 'fill-white' : 'text-[#0E7A53]'}`} />
             )}
-            <span>{isLocating ? 'Locating...' : isNearbyActive ? 'Near me: on' : 'Near me'}</span>
+            <span>{isLocating ? t('search.locating') : isNearbyActive ? t('search.nearMeOn') : t('search.nearMe')}</span>
           </button>
 
           <button
@@ -335,7 +336,7 @@ export default function BillboardShowcase() {
             className="h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
           >
             <Search className="w-4 h-4" />
-            <span className="hidden lg:inline">Search</span>
+            <span className="hidden lg:inline">{t('search.button')}</span>
           </button>
         </form>
       </div>
@@ -361,20 +362,20 @@ export default function BillboardShowcase() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider">
-                    <Flame className="w-3 h-3" /> {siteConfig?.clearanceSectionBadge || 'Stock clearance'}
+                    <Flame className="w-3 h-3" /> {siteConfig?.clearanceSectionBadge || t('clearance.badge')}
                   </span>
                   <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-2.5">
-                    {siteConfig?.clearanceSectionTitle || 'Stock clearance'}
+                    {siteConfig?.clearanceSectionTitle || t('clearance.title')}
                   </h2>
                   <p className="text-sm text-[#5F6B64] mt-1 max-w-xl">
-                    {siteConfig?.clearanceSectionSubtitle || 'Heavy markdowns on overstock items, straight from local shop floors.'}
+                    {siteConfig?.clearanceSectionSubtitle || t('clearance.subtitle')}
                   </p>
                 </div>
                 <button
                   onClick={() => setSelectedCategory('clearance')}
                   className="self-start sm:self-auto inline-flex items-center gap-1.5 h-10 px-4 rounded-full border border-[#DDE3DE] text-xs font-bold hover:border-[#10231A] transition shrink-0"
                 >
-                  See all {clearanceOffers.length} clearance deals <ArrowRight className="w-3.5 h-3.5" />
+                  {t('clearance.seeAll', { count: clearanceOffers.length })} <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -390,21 +391,21 @@ export default function BillboardShowcase() {
         <section id="deals-results" aria-label="Live deals" className="scroll-mt-24">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0E7A53]">The board</p>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0E7A53]">{t('board.theBoard')}</p>
               <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-1">
-                Live deals <span className="text-[#8A968F] font-bold">({filteredOffers.length})</span>
+                {t('board.liveDeals')} <span className="text-[#8A968F] font-bold">({filteredOffers.length})</span>
               </h2>
             </div>
             <label className="inline-flex items-center gap-2 text-xs text-[#5F6B64]">
-              <span className="font-semibold">Sort by</span>
+              <span className="font-semibold">{t('board.sortBy')}</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="h-10 rounded-full border border-[#DDE3DE] bg-white px-3.5 text-xs font-semibold text-[#10231A] focus:outline-none focus:border-[#0E7A53] cursor-pointer"
               >
-                <option value="newest">Newest first</option>
-                <option value="discount">Biggest discount</option>
-                <option value="ending">Ending soonest</option>
+                <option value="newest">{t('board.newestFirst')}</option>
+                <option value="discount">{t('board.biggestDiscount')}</option>
+                <option value="ending">{t('board.endingSoonest')}</option>
               </select>
             </label>
           </div>
@@ -448,10 +449,10 @@ export default function BillboardShowcase() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-600" />
                 </span>
-                <span><strong>Near me is on.</strong> Showing {filteredOffers.length} shop{filteredOffers.length === 1 ? '' : 's'} within 5 km.</span>
+                <span><strong>{t('board.nearMeOn')}</strong> {t('board.showingNearby', { count: filteredOffers.length, s: filteredOffers.length === 1 ? '' : 's' })}</span>
               </span>
               <button onClick={() => setIsNearbyActive(false)} className="self-start sm:self-auto font-bold underline underline-offset-2">
-                Turn off
+                {t('board.turnOff')}
               </button>
             </div>
           )}
@@ -459,7 +460,7 @@ export default function BillboardShowcase() {
           {/* Active filters */}
           {hasActiveFilters && (
             <div className="mt-3 flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white border border-[#E5EAE6] text-xs">
-              <span className="text-[#5F6B64] font-medium">Filters:</span>
+              <span className="text-[#5F6B64] font-medium">{t('board.filters')}</span>
               {searchQuery.trim() !== '' && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
                   “{searchQuery}”
@@ -480,12 +481,12 @@ export default function BillboardShowcase() {
               )}
               {isNearbyActive && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
-                  Under 5 km
+                  {t('board.under5km')}
                   <button onClick={() => setIsNearbyActive(false)} aria-label="Clear nearby filter"><X className="w-3 h-3" /></button>
                 </span>
               )}
               <button onClick={clearAllFilters} className="ml-auto inline-flex items-center gap-1.5 text-[#5F6B64] hover:text-[#10231A] font-semibold">
-                <RotateCcw className="w-3 h-3" /> Reset all
+                <RotateCcw className="w-3 h-3" /> {t('board.resetAll')}
               </button>
             </div>
           )}
@@ -503,16 +504,16 @@ export default function BillboardShowcase() {
                 <div className="w-14 h-14 rounded-2xl bg-[#F5F6F3] text-[#0E7A53] flex items-center justify-center mx-auto mb-4">
                   <Search className="w-6 h-6" />
                 </div>
-                <h3 className="font-display font-bold text-xl">No deals match these filters</h3>
+                <h3 className="font-display font-bold text-xl">{t('board.noDeals')}</h3>
                 <p className="text-sm text-[#5F6B64] max-w-md mx-auto mt-2">
-                  Try a different search, or clear the filters to see every live offer.
+                  {t('board.noDealsText')}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
                   <button onClick={clearAllFilters} className="h-11 px-5 rounded-full border border-[#DDE3DE] text-sm font-semibold hover:border-[#10231A] transition">
-                    Clear filters
+                    {t('board.clearFilters')}
                   </button>
                   <button onClick={handlePostOfferClick} className="h-11 px-5 rounded-full bg-[#0E7A53] text-white text-sm font-bold inline-flex items-center gap-2 hover:bg-[#0B6243] transition">
-                    <Plus className="w-4 h-4" /> Post an offer here
+                    <Plus className="w-4 h-4" /> {t('board.postOfferHere')}
                   </button>
                 </div>
               </div>
@@ -526,26 +527,26 @@ export default function BillboardShowcase() {
             <div className="pointer-events-none absolute -right-16 -top-20 w-72 h-72 rounded-full bg-[#0E7A53]/50 blur-3xl" />
             <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-12 items-center">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#C7F284]">For shop owners</p>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#C7F284]">{t('how.eyebrow')}</p>
                 <h2 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight mt-2.5">
-                  Fill your shop today. Not next month.
+                  {t('how.title')}
                 </h2>
                 <p className="text-white/65 text-sm sm:text-base mt-4 max-w-md">
-                  A slow afternoon, fresh stock or a flash sale: put it on the local board while it still matters.
+                  {t('how.text')}
                 </p>
                 <button
                   onClick={handlePostOfferClick}
                   className="mt-6 inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#C7F284] text-[#10231A] font-display font-extrabold text-sm hover:bg-[#d6f7a4] transition"
                 >
-                  <Plus className="w-4 h-4" /> Post an offer — it is free
+                  <Plus className="w-4 h-4" /> {t('how.cta')}
                 </button>
               </div>
 
               <ol className="grid sm:grid-cols-3 gap-3">
                 {[
-                  { icon: Sparkles, step: '01', title: 'Create your offer', text: 'Add a photo, a clear headline and the saving.' },
-                  { icon: ShieldCheck, step: '02', title: 'Go live', text: 'Your offer appears on the board right away.' },
-                  { icon: Store, step: '03', title: 'Welcome customers', text: 'Shoppers nearby see it and save it to redeem.' },
+                  { icon: Sparkles, step: '01', title: t('how.step1.title'), text: t('how.step1.text') },
+                  { icon: ShieldCheck, step: '02', title: t('how.step2.title'), text: t('how.step2.text') },
+                  { icon: Store, step: '03', title: t('how.step3.title'), text: t('how.step3.text') },
                 ].map(({ icon: Icon, step, title, text }) => (
                   <li key={step} className="rounded-2xl bg-white/5 border border-white/10 p-5">
                     <div className="flex items-center justify-between">
@@ -562,8 +563,7 @@ export default function BillboardShowcase() {
         </section>
 
         <p className="text-center text-xs text-[#8A968F]">
-          Showing <span className="font-bold text-[#10231A]">{filteredOffers.length}</span> of{' '}
-          <span className="font-bold text-[#10231A]">{liveOffers.length}</span> live offers
+          {t('board.showing', { shown: filteredOffers.length, total: liveOffers.length })}
         </p>
       </div>
     </div>

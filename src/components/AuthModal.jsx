@@ -22,7 +22,8 @@ export default function AuthModal() {
     pendingAction,
     managedLocations,
     login, 
-    signup 
+    signup,
+    t,
   } = useBillboard();
 
   const [authMethod, setAuthMethod] = useState('email'); // 'email' | 'phone'
@@ -66,37 +67,37 @@ export default function AuthModal() {
 
     if (!identifier) {
       newErrors.emailOrPhone = authMethod === 'email' 
-        ? 'Email address is required' 
-        : 'Phone number is required';
+        ? t('err.emailRequired')
+        : t('err.phoneRequired');
     } else if (authMethod === 'email') {
       const isEmail = /\S+@\S+\.\S+/.test(identifier);
       const isPhone = /^[+]?[\d\s\-()]{7,16}$/.test(identifier);
       if (!isEmail && !isPhone) {
-        newErrors.emailOrPhone = 'Please enter a valid email address';
+        newErrors.emailOrPhone = t('err.validEmail');
       }
     } else {
       const isPhone = /^[+]?[\d\s\-()]{7,16}$/.test(identifier);
       const isEmail = /\S+@\S+\.\S+/.test(identifier);
       if (!isPhone && !isEmail) {
-        newErrors.emailOrPhone = 'Please enter a valid phone number (min 7 digits)';
+        newErrors.emailOrPhone = t('err.validPhone');
       }
     }
 
     if (!formData.password.trim()) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('err.passwordRequired');
     } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = t('err.passwordMin');
     }
 
-    if (isSignUp && !formData.shopName.trim()) newErrors.shopName = 'Shop or business name is required';
-    if (isSignUp && !formData.address.trim()) newErrors.address = 'Shop address is required';
-    if (isSignUp && !formData.district.trim()) newErrors.district = 'District is required';
-    if (isSignUp && !formData.location.trim()) newErrors.location = 'Shopping center name is required';
+    if (isSignUp && !formData.shopName.trim()) newErrors.shopName = t('err.shopNameRequired');
+    if (isSignUp && !formData.address.trim()) newErrors.address = t('err.addressRequired');
+    if (isSignUp && !formData.district.trim()) newErrors.district = t('err.districtRequired');
+    if (isSignUp && !formData.location.trim()) newErrors.location = t('err.locationRequired');
     if (isSignUp) {
       if (!formData.confirmPassword.trim()) {
-        newErrors.confirmPassword = 'Please confirm your password';
+        newErrors.confirmPassword = t('err.confirmRequired');
       } else if (formData.confirmPassword !== formData.password) {
-        newErrors.confirmPassword = 'Passwords do not match';
+        newErrors.confirmPassword = t('err.passwordMismatch');
       }
     }
 
@@ -140,28 +141,32 @@ export default function AuthModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in">
-      <div className={`relative w-full ${isSignUp ? 'max-w-3xl' : 'max-w-md'} rounded-3xl bg-white border border-[#DDE3DE] shadow-modal overflow-hidden my-6`}>
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6 animate-fade-in">
+      <div className={`relative w-full ${isSignUp ? 'sm:max-w-3xl' : 'sm:max-w-md'} max-h-[94dvh] sm:max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white border border-[#DDE3DE] shadow-modal overflow-hidden sm:my-6`}>
         
+        {/* Mobile sheet handle */}
+        <div className="mx-auto mt-2 mb-0.5 h-1.5 w-10 rounded-full bg-[#DDE3DE] sm:hidden shrink-0" />
+
         {/* Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5EAE6] bg-[#F5F6F3]">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#E5EAE6] bg-[#F5F6F3] shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-[#0E7A53] text-white font-black">
               <Store className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-display font-bold text-base text-[#0F1B15]">
-                {isSignUp ? 'Create shop account' : 'Shop owner login'}
+                {isSignUp ? t('auth.createTitle') : t('auth.loginTitle')}
               </h3>
               <p className="text-[11px] text-[#5F6B64]">
-                {isSignUp ? 'Sign up to post offers on the board' : 'Sign in to manage your offers'}
+                {isSignUp ? t('auth.createSubtitle') : t('auth.loginSubtitle')}
               </p>
             </div>
           </div>
 
           <button
             onClick={() => setIsAuthModalOpen(false)}
-            className="p-2 rounded-xl text-[#5F6B64] hover:text-[#0F1B15] hover:bg-[#E5EAE6] transition"
+            aria-label={t('auth.close')}
+            className="p-2.5 rounded-xl text-[#5F6B64] hover:text-[#0F1B15] hover:bg-[#E5EAE6] transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -169,16 +174,16 @@ export default function AuthModal() {
 
         {/* Notice when redirected from Post an Offer */}
         {pendingAction === 'post_offer' && (
-          <div className="bg-emerald-50 border-b border-emerald-200 px-6 py-3 flex items-center gap-2.5 text-xs text-[#0E7A53]">
+          <div className="bg-emerald-50 border-b border-emerald-200 px-4 sm:px-6 py-3 flex items-center gap-2.5 text-xs text-[#0E7A53] shrink-0">
             <Zap className="w-4 h-4 text-[#0E7A53] shrink-0 fill-[#0E7A53]" />
             <span>
-              <strong>Sign up first</strong> to post your offer. Your offer form will open next.
+              <strong>{t('auth.signupFirst')}</strong> {t('auth.signupNotice')}
             </span>
           </div>
         )}
 
         {/* Tab Switcher */}
-        <div className="flex border-b border-[#E5EAE6] bg-[#F5F6F3]">
+        <div className="flex border-b border-[#E5EAE6] bg-[#F5F6F3] shrink-0">
           <button
             type="button"
             onClick={() => setAuthModalMode('signup')}
@@ -188,7 +193,7 @@ export default function AuthModal() {
                 : 'border-transparent text-[#5F6B64] hover:text-[#0F1B15]'
             }`}
           >
-            Create Account (Sign Up)
+            {t('auth.tabSignup')}
           </button>
           <button
             type="button"
@@ -199,20 +204,20 @@ export default function AuthModal() {
                 : 'border-transparent text-[#5F6B64] hover:text-[#0F1B15]'
             }`}
           >
-            Log In
+            {t('auth.tabLogin')}
           </button>
         </div>
 
         {/* Auth Form */}
-        <form onSubmit={handleSubmit} className="p-6 bg-white">
-          <div className={isSignUp ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'space-y-4'}>
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 bg-white overflow-y-auto flex-1 overscroll-contain">
+          <div className={isSignUp ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4' : 'space-y-4'}>
           
           {/* Sign Up Specific Fields */}
           {isSignUp && (
             <>
               <div>
                 <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                  Shop / Business Name <span className="text-rose-500">*</span>
+                  {t('auth.shopName')} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -221,8 +226,8 @@ export default function AuthModal() {
                     name="shopName"
                     value={formData.shopName}
                     onChange={handleChange}
-                    placeholder="e.g. Crust & Crumb Bakery"
-                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                    placeholder={t('auth.shopNamePlaceholder')}
+                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                       errors.shopName ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                     }`}
                   />
@@ -232,7 +237,7 @@ export default function AuthModal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                  Shop Address <span className="text-rose-500">*</span>
+                  {t('auth.address')} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -241,8 +246,8 @@ export default function AuthModal() {
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
-                    placeholder="e.g. 42 Main St, Suite 101"
-                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                    placeholder={t('auth.addressPlaceholder')}
+                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                       errors.address ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                     }`}
                   />
@@ -252,7 +257,7 @@ export default function AuthModal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                  District <span className="text-rose-500">*</span>
+                  {t('auth.district')} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -260,11 +265,11 @@ export default function AuthModal() {
                     name="district"
                     value={formData.district}
                     onChange={handleChange}
-                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                       errors.district ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                     }`}
                   >
-                    <option value="">Select District...</option>
+                    <option value="">{t('auth.districtPlaceholder')}</option>
                     {DISTRICTS.map(district => (
                       <option key={district} value={district}>{district}</option>
                     ))}
@@ -275,7 +280,7 @@ export default function AuthModal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                  Shopping Center Name <span className="text-rose-500">*</span>
+                  {t('auth.shoppingCenter')} <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -283,11 +288,11 @@ export default function AuthModal() {
                     name="location"
                     value={formData.location}
                     onChange={handleChange}
-                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                    className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                       errors.location ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                     }`}
                   >
-                    <option value="">Select Shopping Center...</option>
+                    <option value="">{t('auth.shoppingCenterPlaceholder')}</option>
                     {(managedLocations || []).map(loc => (
                       <option key={loc} value={loc}>{loc}</option>
                     ))}
@@ -298,7 +303,7 @@ export default function AuthModal() {
 
               <div>
                 <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                  Store Category
+                  {t('auth.category')}
                 </label>
                 <div className="relative">
                   <Layers className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -306,13 +311,13 @@ export default function AuthModal() {
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border border-[#DDE3DE] text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:border-[#0E7A53]"
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border border-[#DDE3DE] text-base sm:text-sm text-[#0F1B15] focus:bg-white focus:outline-none focus:border-[#0E7A53]"
                   >
-                    <option value="food">Food & Dining</option>
-                    <option value="fashion">Fashion & Apparel</option>
-                    <option value="tech">Tech & Repairs</option>
-                    <option value="wellness">Health & Day Spa</option>
-                    <option value="home">Home & Florist</option>
+                    <option value="food">{t('category.food')}</option>
+                    <option value="fashion">{t('category.fashion')}</option>
+                    <option value="tech">{t('category.tech')}</option>
+                    <option value="wellness">{t('category.wellness')}</option>
+                    <option value="home">{t('category.home')}</option>
                   </select>
                 </div>
               </div>
@@ -323,7 +328,7 @@ export default function AuthModal() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider">
-                {authMethod === 'email' ? 'Email Address' : 'Phone Number'} <span className="text-rose-500">*</span>
+                {authMethod === 'email' ? t('auth.emailAddress') : t('auth.phoneNumber')} <span className="text-rose-500">*</span>
               </label>
 
               {/* Email / Phone Toggle Pills */}
@@ -341,7 +346,7 @@ export default function AuthModal() {
                   }`}
                 >
                   <Mail className="w-3 h-3" />
-                  <span>Email</span>
+                  <span>{t('auth.email')}</span>
                 </button>
                 <button
                   type="button"
@@ -356,7 +361,7 @@ export default function AuthModal() {
                   }`}
                 >
                   <Phone className="w-3 h-3" />
-                  <span>Phone</span>
+                  <span>{t('auth.phone')}</span>
                 </button>
               </div>
             </div>
@@ -378,7 +383,7 @@ export default function AuthModal() {
                     : 'e.g. shohagctcou@gmail.com'
                 }
                 autoComplete={authMethod === 'phone' ? 'tel' : 'email'}
-                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                   errors.emailOrPhone ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                 }`}
               />
@@ -389,7 +394,7 @@ export default function AuthModal() {
           {/* Password */}
           <div>
             <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-              Password <span className="text-rose-500">*</span>
+              {t('auth.password')} <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -399,7 +404,7 @@ export default function AuthModal() {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="••••••••"
-                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                   errors.password ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                 }`}
               />
@@ -411,7 +416,7 @@ export default function AuthModal() {
           {isSignUp && (
             <div>
               <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                Confirmation Password <span className="text-rose-500">*</span>
+                {t('auth.confirmPassword')} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
@@ -420,9 +425,9 @@ export default function AuthModal() {
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleChange}
-                  placeholder="Re-enter your password"
+                  placeholder={t('auth.confirmPlaceholder')}
                   autoComplete="new-password"
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
+                  className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-base sm:text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
                     errors.confirmPassword ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
                   }`}
                 />
@@ -437,7 +442,7 @@ export default function AuthModal() {
               type="submit"
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-display font-bold text-sm bg-[#0E7A53] hover:bg-[#0B6243] text-white shadow-md shadow-emerald-500/20 transition hover:scale-[1.01]"
             >
-              <span>{isSignUp ? 'Create free shop account' : 'Log in and continue'}</span>
+              <span>{isSignUp ? t('auth.submitSignup') : t('auth.submitLogin')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -445,27 +450,27 @@ export default function AuthModal() {
         </form>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-[#F5F6F3] border-t border-[#E5EAE6] text-center text-xs text-[#5F6B64]">
+        <div className="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 bg-[#F5F6F3] border-t border-[#E5EAE6] text-center text-xs text-[#5F6B64] shrink-0">
           {isSignUp ? (
             <span>
-              Already have an account?{' '}
+              {t('auth.haveAccount')}{' '}
               <button
                 type="button"
                 onClick={() => setAuthModalMode('login')}
                 className="text-[#0E7A53] hover:underline font-bold"
               >
-                Log In
+                {t('auth.tabLogin')}
               </button>
             </span>
           ) : (
             <span>
-              Don't have an account yet?{' '}
+              {t('auth.noAccount')}{' '}
               <button
                 type="button"
                 onClick={() => setAuthModalMode('signup')}
                 className="text-[#0E7A53] hover:underline font-bold"
               >
-                Sign Up for Free
+                {t('auth.signUpFree')}
               </button>
             </span>
           )}
