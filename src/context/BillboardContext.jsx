@@ -348,7 +348,7 @@ export function BillboardProvider({ children }) {
   const login = (userData) => {
     setCurrentUser(userData);
     setIsAuthModalOpen(false);
-    showToast(`Welcome back, ${userData.shopName || userData.name}!`);
+    showToast(`Welcome back, ${userData.shopName || userData.name || 'shop owner'}!`);
 
     // If user clicked "Post an Offer" before logging in, proceed to open post modal
     if (pendingAction === 'post_offer') {

@@ -84,7 +84,7 @@ export default function AuthModal() {
     }
 
     if (isSignUp && !formData.name.trim()) newErrors.name = 'Full name is required';
-    if (!formData.shopName.trim()) newErrors.shopName = 'Shop or business name is required';
+    if (isSignUp && !formData.shopName.trim()) newErrors.shopName = 'Shop or business name is required';
 
     return newErrors;
   };
@@ -113,12 +113,10 @@ export default function AuthModal() {
         createdAt: new Date().toISOString()
       });
     } else {
-      const shopName = formData.shopName.trim();
-
       login({
         id: `user-${Date.now()}`,
-        name: shopName,
-        shopName,
+        name: '',
+        shopName: '',
         email: userEmail,
         phone: userPhone,
         createdAt: new Date().toISOString()
@@ -257,30 +255,6 @@ export default function AuthModal() {
                 </div>
               </div>
             </>
-          )}
-
-          {/* Shop name for login */}
-          {!isSignUp && (
-            <div>
-              <label className="block text-xs font-semibold text-[#0F1B15] uppercase tracking-wider mb-1">
-                Shop / Business Name <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <Store className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B64]" />
-                <input
-                  type="text"
-                  name="shopName"
-                  value={formData.shopName}
-                  onChange={handleChange}
-                  placeholder="e.g. Crust & Crumb Bakery"
-                  autoComplete="organization"
-                  className={`w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F5F6F3] border text-sm text-[#0F1B15] placeholder-[#5F6B64] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0E7A53]/20 ${
-                    errors.shopName ? 'border-rose-500' : 'border-[#DDE3DE] focus:border-[#0E7A53]'
-                  }`}
-                />
-              </div>
-              {errors.shopName && <p className="text-xs text-rose-500 mt-1">{errors.shopName}</p>}
-            </div>
           )}
 
           {/* Email Address or Phone Number */}
