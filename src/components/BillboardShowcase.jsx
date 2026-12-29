@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useBillboard } from '../context/BillboardContext';
 import BillboardCard from './BillboardCard';
 import { getOfferDistance, getTimeRemaining } from '../utils/formatters';
@@ -18,6 +18,8 @@ import {
   Tag,
   ShieldCheck,
   Zap,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 
 function isClearanceOffer(offer) {
@@ -131,11 +133,47 @@ export default function BillboardShowcase() {
 
   const uniqueShops = new Set(liveOffers.map((o) => o.shopName)).size;
   const topDiscount = liveOffers.reduce((max, o) => Math.max(max, o.discountPercent || parseInt(o.discount, 10) || 0), 0);
+  const showTicker = Boolean(siteConfig?.showTicker && (siteConfig?.tickerCustomText || tickerOffers.length > 0));
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    setOpenFilter(null);
     document.getElementById('deals-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  // Filter dropdowns (open downward below the field)
+  const [openFilter, setOpenFilter] = useState(null);
+  const searchPanelRef = useRef(null);
+
+  useEffect(() => {
+    if (!openFilter) return;
+    const onPointerDown = (event) => {
+      if (searchPanelRef.current && !searchPanelRef.current.contains(event.target)) {
+        setOpenFilter(null);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setOpenFilter(null);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openFilter]);
+
+  const categoryOptions = [
+    { id: 'all', name: t('search.allCategories') },
+    ...categories.filter((c) => c.id !== 'all').map((c) => ({ id: c.id, name: c.name })),
+  ];
+  const selectedCategoryName = categoryOptions.find((c) => c.id === selectedCategory)?.name || t('search.allCategories');
+
+  const locationOptions = [
+    { value: 'all', label: t('search.allLocations') },
+    ...availableLocations.map((loc) => ({ value: loc, label: loc })),
+  ];
+  const selectedLocationName = locationOptions.find((l) => l.value === locationQuery)?.label || t('search.allLocations');
 
   const tickerContent = siteConfig?.tickerCustomText ? (
     [0, 1].map((copy) => (
@@ -257,9 +295,23 @@ export default function BillboardShowcase() {
         </div>
       </section>
 
+      {/* TICKER */}
+      {showTicker && (
+        <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14">
+          <div className="relative overflow-hidden rounded-full bg-[#10231A] py-2.5 ring-1 ring-white/15 shadow-lg shadow-black/20">
+            <div className="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-[#10231A] to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#10231A] to-transparent z-10 pointer-events-none" />
+            <div className="flex items-center whitespace-nowrap animate-marquee w-max">
+              {tickerContent}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* SEARCH PANEL */}
-      <div id="deals" className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14">
+      <div id="deals" className={`relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${showTicker ? 'mt-4' : '-mt-12 sm:-mt-14'}`}>
         <form
+          ref={searchPanelRef}
           onSubmit={handleSearchSubmit}
           className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1.55fr_0.85fr_0.85fr_auto_auto] gap-2"
           role="search"
@@ -282,35 +334,83 @@ export default function BillboardShowcase() {
             )}
           </label>
 
-          <label className="flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border border-transparent focus-within:border-[#0E7A53] transition min-w-0">
-            <Layers className="w-4 h-4 text-[#0E7A53] shrink-0" />
-            <span className="sr-only">Category</span>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full bg-transparent text-sm font-medium text-[#10231A] focus:outline-none cursor-pointer truncate"
+          <div className="relative min-w-0">
+            <button
+              type="button"
+              onClick={() => setOpenFilter(openFilter === 'category' ? null : 'category')}
+              aria-haspopup="listbox"
+              aria-expanded={openFilter === 'category'}
+              aria-label="Category"
+              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
+                openFilter === 'category' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
+              }`}
             >
-              <option value="all">{t('search.allCategories')}</option>
-              {categories.filter((c) => c.id !== 'all').map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </label>
+              <Layers className="w-4 h-4 text-[#0E7A53] shrink-0" />
+              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedCategoryName}</span>
+              <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'category' ? 'rotate-180' : ''}`} />
+            </button>
+            {openFilter === 'category' && (
+              <div role="listbox" aria-label="Category" className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
+                {categoryOptions.map((c) => {
+                  const isSelected = selectedCategory === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => { setSelectedCategory(c.id); setOpenFilter(null); }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+                        isSelected ? 'bg-[#E6F4EE] text-[#0B6243] font-bold' : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                      }`}
+                    >
+                      <span className="truncate">{c.name}</span>
+                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-          <label className="flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border border-transparent focus-within:border-[#0E7A53] transition min-w-0">
-            <MapPin className="w-4 h-4 text-[#0E7A53] shrink-0" />
-            <span className="sr-only">Location</span>
-            <select
-              value={locationQuery}
-              onChange={(e) => setLocationQuery(e.target.value)}
-              className="w-full bg-transparent text-sm font-medium text-[#10231A] focus:outline-none cursor-pointer truncate"
+          <div className="relative min-w-0">
+            <button
+              type="button"
+              onClick={() => setOpenFilter(openFilter === 'location' ? null : 'location')}
+              aria-haspopup="listbox"
+              aria-expanded={openFilter === 'location'}
+              aria-label="Location"
+              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
+                openFilter === 'location' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
+              }`}
             >
-              <option value="all">{t('search.allLocations')}</option>
-              {availableLocations.map((loc, idx) => (
-                <option key={idx} value={loc}>{loc}</option>
-              ))}
-            </select>
-          </label>
+              <MapPin className="w-4 h-4 text-[#0E7A53] shrink-0" />
+              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedLocationName}</span>
+              <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'location' ? 'rotate-180' : ''}`} />
+            </button>
+            {openFilter === 'location' && (
+              <div role="listbox" aria-label="Location" className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
+                {locationOptions.map((loc) => {
+                  const isSelected = locationQuery === loc.value;
+                  return (
+                    <button
+                      key={loc.value}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => { setLocationQuery(loc.value); setOpenFilter(null); }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+                        isSelected ? 'bg-[#E6F4EE] text-[#0B6243] font-bold' : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                      }`}
+                    >
+                      <span className="truncate">{loc.label}</span>
+                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -341,20 +441,7 @@ export default function BillboardShowcase() {
         </form>
       </div>
 
-      {/* TICKER */}
-      {siteConfig?.showTicker && (siteConfig?.tickerCustomText || tickerOffers.length > 0) && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-          <div className="relative overflow-hidden rounded-full bg-[#10231A] py-2.5">
-            <div className="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-[#10231A] to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#10231A] to-transparent z-10 pointer-events-none" />
-            <div className="flex items-center whitespace-nowrap animate-marquee w-max">
-              {tickerContent}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-7 sm:pb-14 space-y-12">
         {/* STOCK CLEARANCE */}
         {siteConfig?.showClearanceSection !== false && clearanceOffers.length > 0 && selectedCategory === 'all' && (
           <section aria-label="Stock clearance">
