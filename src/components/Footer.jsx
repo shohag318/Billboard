@@ -1,53 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useBillboard } from '../context/BillboardContext';
-import { MapPin, Mail, Phone, ArrowRight, Radio } from 'lucide-react';
+import { MapPin, Mail, Phone } from 'lucide-react';
 import BrandMark from './common/BrandMark';
 
 export default function Footer() {
-  const { showToast, handlePostOfferClick, siteConfig, t } = useBillboard();
-  const [email, setEmail] = useState('');
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    showToast(t('footer.subscribed'));
-    setEmail('');
-  };
+  const { handlePostOfferClick, siteConfig, t } = useBillboard();
 
   return (
     <footer className="bg-[#10231A] text-white pb-20 md:pb-0">
-      {/* Newsletter */}
-      {siteConfig?.showNewsletter !== false && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
-          <div className="rounded-3xl bg-[#C7F284] text-[#10231A] p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] mb-2">
-                <Radio className="w-4 h-4" /> {t('footer.digest')}
-              </div>
-              <h3 className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
-                {siteConfig?.newsletterTitle || t('footer.title')}
-              </h3>
-              <p className="text-sm text-[#10231A]/70 mt-2">
-                {siteConfig?.newsletterSubtitle || t('footer.subtitle')}
-              </p>
-            </div>
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 w-full lg:w-auto">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="h-12 px-4 rounded-xl bg-white text-sm text-[#10231A] placeholder-[#5F6B64] w-full sm:w-72 focus:outline-none focus:ring-2 focus:ring-[#10231A]/20"
-              />
-              <button type="submit" className="h-12 px-5 rounded-xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] transition">
-                {t('footer.subscribe')} <ArrowRight className="w-4 h-4" />
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Main footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-2 lg:grid-cols-12 gap-10">
