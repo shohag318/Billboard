@@ -34,8 +34,8 @@ import {
 const createInitialFormData = (user, shopName) => ({
   shopName: shopName || user?.shopName || '',
   category: user?.category || 'food',
-  location: '',
-  address: '',
+  location: user?.location || '',
+  address: user?.address || '',
   headline: '',
   description: '',
   discount: '40% OFF',
