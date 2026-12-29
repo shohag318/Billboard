@@ -32,6 +32,8 @@ export const TRANSLATIONS = {
 
     'search.placeholder': 'Search deals, shops or products...',
     'search.allCategories': 'All categories',
+    'search.allDistricts': 'All districts',
+    'search.districtLabel': 'District',
     'search.allLocations': 'All locations',
     'search.nearMe': 'Near me',
     'search.nearMeOn': 'Near me: on',
@@ -190,6 +192,8 @@ export const TRANSLATIONS = {
 
     'search.placeholder': 'ডিল, দোকান বা পণ্য খুঁজুন...',
     'search.allCategories': 'সব ক্যাটাগরি',
+    'search.allDistricts': 'সব জেলা',
+    'search.districtLabel': 'জেলা',
     'search.allLocations': 'সব এলাকা',
     'search.nearMe': 'কাছের দোকান',
     'search.nearMeOn': 'কাছের দোকান: চালু',

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { INITIAL_OFFERS, CATEGORIES, DEFAULT_LOCATIONS } from '../data/initialOffers';
+import { INITIAL_OFFERS, CATEGORIES, DEFAULT_LOCATIONS, DISTRICTS } from '../data/initialOffers';
 import { TRANSLATIONS } from '../data/translations';
 
 import { DEFAULT_SITE_CONFIG } from '../data/themeConfig';
@@ -250,6 +250,7 @@ export function BillboardProvider({ children }) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedDistrict, setSelectedDistrict] = useState('all');
   const [locationQuery, setLocationQuery] = useState('all');
   const [sortBy, setSortBy] = useState('newest'); // newest, discount, ending
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
@@ -432,6 +433,7 @@ export function BillboardProvider({ children }) {
       status: 'active',
       active: true,
       createdAt: new Date().toISOString(),
+      district: newOfferData.district || '',
       location: newOfferData.location || '',
       address: newOfferData.address || '',
       ...newOfferData,
@@ -502,6 +504,7 @@ export function BillboardProvider({ children }) {
   const clearAllFilters = () => {
     setSearchQuery('');
     setSelectedCategory('all');
+    setSelectedDistrict('all');
     setLocationQuery('all');
     setSortBy('newest');
     setIsNearbyActive(false);
@@ -696,6 +699,9 @@ export function BillboardProvider({ children }) {
         setSearchQuery,
         selectedCategory,
         setSelectedCategory,
+        selectedDistrict,
+        setSelectedDistrict,
+        availableDistricts: DISTRICTS,
         locationQuery,
         setLocationQuery,
         availableLocations,

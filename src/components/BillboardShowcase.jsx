@@ -4,6 +4,7 @@ import BillboardCard from './BillboardCard';
 import { getOfferDistance, getTimeRemaining } from '../utils/formatters';
 import {
   Search,
+  Map,
   MapPin,
   Layers,
   X,
@@ -41,6 +42,9 @@ export default function BillboardShowcase() {
     setSearchQuery,
     selectedCategory,
     setSelectedCategory,
+    selectedDistrict,
+    setSelectedDistrict,
+    availableDistricts,
     locationQuery,
     setLocationQuery,
     availableLocations,
@@ -93,6 +97,13 @@ export default function BillboardShowcase() {
           return false;
         }
 
+        if (selectedDistrict !== 'all' && selectedDistrict.trim() !== '') {
+          const target = selectedDistrict.toLowerCase();
+          const offerDist = (offer.district || '').toLowerCase();
+          const address = (offer.address || '').toLowerCase();
+          if (offerDist !== target && !address.includes(target)) return false;
+        }
+
         if (locationQuery !== 'all' && locationQuery.trim() !== '') {
           const target = locationQuery.toLowerCase();
           const offerLoc = (offer.location || '').toLowerCase();
@@ -107,6 +118,7 @@ export default function BillboardShowcase() {
             (offer.headline || '').toLowerCase().includes(q) ||
             (offer.description || '').toLowerCase().includes(q) ||
             (offer.address || '').toLowerCase().includes(q) ||
+            (offer.district || '').toLowerCase().includes(q) ||
             (offer.location || '').toLowerCase().includes(q)
           );
         }
@@ -126,10 +138,14 @@ export default function BillboardShowcase() {
         if (sortBy === 'ending') return new Date(a.expiresAt) - new Date(b.expiresAt);
         return 0;
       });
-  }, [offersWithDistance, isNearbyActive, selectedCategory, locationQuery, searchQuery, sortBy]);
+  }, [offersWithDistance, isNearbyActive, selectedCategory, selectedDistrict, locationQuery, searchQuery, sortBy]);
 
   const hasActiveFilters =
-    searchQuery.trim() !== '' || selectedCategory !== 'all' || locationQuery !== 'all' || isNearbyActive;
+    searchQuery.trim() !== '' ||
+    selectedCategory !== 'all' ||
+    selectedDistrict !== 'all' ||
+    locationQuery !== 'all' ||
+    isNearbyActive;
 
   const uniqueShops = new Set(liveOffers.map((o) => o.shopName)).size;
   const topDiscount = liveOffers.reduce((max, o) => Math.max(max, o.discountPercent || parseInt(o.discount, 10) || 0), 0);
@@ -162,6 +178,12 @@ export default function BillboardShowcase() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [openFilter]);
+
+  const districtOptions = [
+    { value: 'all', label: t('search.allDistricts') },
+    ...availableDistricts.map((dist) => ({ value: dist, label: dist })),
+  ];
+  const selectedDistrictName = districtOptions.find((d) => d.value === selectedDistrict)?.label || t('search.allDistricts');
 
   const categoryOptions = [
     { id: 'all', name: t('search.allCategories') },
@@ -313,7 +335,7 @@ export default function BillboardShowcase() {
         <form
           ref={searchPanelRef}
           onSubmit={handleSearchSubmit}
-          className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1.55fr_0.85fr_0.85fr_auto_auto] gap-2"
+          className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1.3fr_0.75fr_0.75fr_0.75fr_auto_auto] gap-2"
           role="search"
         >
           <label className="col-span-2 lg:col-span-1 flex items-center gap-2.5 h-12 px-3.5 rounded-2xl bg-[#F5F6F3] border border-transparent focus-within:border-[#0E7A53] focus-within:bg-white transition">
@@ -333,6 +355,45 @@ export default function BillboardShowcase() {
               </button>
             )}
           </label>
+
+          <div className="relative col-span-2 lg:col-span-1 min-w-0">
+            <button
+              type="button"
+              onClick={() => setOpenFilter(openFilter === 'district' ? null : 'district')}
+              aria-haspopup="listbox"
+              aria-expanded={openFilter === 'district'}
+              aria-label={t('search.districtLabel')}
+              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
+                openFilter === 'district' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
+              }`}
+            >
+              <Map className="w-4 h-4 text-[#0E7A53] shrink-0" />
+              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedDistrictName}</span>
+              <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'district' ? 'rotate-180' : ''}`} />
+            </button>
+            {openFilter === 'district' && (
+              <div role="listbox" aria-label={t('search.districtLabel')} className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
+                {districtOptions.map((dist) => {
+                  const isSelected = selectedDistrict === dist.value;
+                  return (
+                    <button
+                      key={dist.value}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => { setSelectedDistrict(dist.value); setOpenFilter(null); }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+                        isSelected ? 'bg-[#E6F4EE] text-[#0B6243] font-bold' : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                      }`}
+                    >
+                      <span className="truncate">{dist.label}</span>
+                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <div className="relative min-w-0">
             <button
@@ -552,6 +613,12 @@ export default function BillboardShowcase() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
                   “{searchQuery}”
                   <button onClick={() => setSearchQuery('')} aria-label="Clear search filter"><X className="w-3 h-3" /></button>
+                </span>
+              )}
+              {selectedDistrict !== 'all' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
+                  {selectedDistrict}
+                  <button onClick={() => setSelectedDistrict('all')} aria-label="Clear district filter"><X className="w-3 h-3" /></button>
                 </span>
               )}
               {selectedCategory !== 'all' && (
