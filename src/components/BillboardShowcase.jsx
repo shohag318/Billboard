@@ -177,8 +177,8 @@ export default function BillboardShowcase() {
 
   const tickerContent = siteConfig?.tickerCustomText ? (
     [0, 1].map((copy) => (
-      <div key={copy} className="inline-flex items-center gap-2.5 mx-6 text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
-        <Tag className="w-4 h-4 text-[#C7F284]" />
+      <div key={copy} className="inline-flex items-center gap-2.5 mx-6 text-xs sm:text-sm font-semibold text-[#10231A] whitespace-nowrap">
+        <Tag className="w-4 h-4 text-[#0E7A53]" />
         <span>{siteConfig.tickerCustomText}</span>
       </div>
     ))
@@ -186,9 +186,9 @@ export default function BillboardShowcase() {
     [...tickerOffers, ...tickerOffers].map((offer, idx) => (
       <div key={`${offer.id}-${idx}`} className="inline-flex items-center gap-2.5 mx-6 text-xs sm:text-sm whitespace-nowrap">
         <span className="px-2 py-0.5 rounded-full bg-[#C7F284] text-[#10231A] font-extrabold text-[11px]">{offer.discount}</span>
-        <span className="font-bold text-white">{offer.shopName}</span>
-        <span className="text-white/70 max-w-xs truncate">{offer.headline}</span>
-        <span className="w-1 h-1 rounded-full bg-white/30 ml-4" />
+        <span className="font-bold text-[#10231A]">{offer.shopName}</span>
+        <span className="text-[#5F6B64] max-w-xs truncate">{offer.headline}</span>
+        <span className="w-1 h-1 rounded-full bg-[#10231A]/20 ml-4" />
       </div>
     ))
   );
@@ -298,9 +298,9 @@ export default function BillboardShowcase() {
       {/* TICKER */}
       {showTicker && (
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-14">
-          <div className="relative overflow-hidden rounded-full bg-[#10231A] py-2.5 ring-1 ring-white/15 shadow-lg shadow-black/20">
-            <div className="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-[#10231A] to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#10231A] to-transparent z-10 pointer-events-none" />
+          <div className="relative overflow-hidden rounded-full bg-white py-2.5 border border-[#E5EAE6] shadow-lg shadow-black/20">
+            <div className="absolute left-0 top-0 bottom-0 w-10 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
             <div className="flex items-center whitespace-nowrap animate-marquee w-max">
               {tickerContent}
             </div>
