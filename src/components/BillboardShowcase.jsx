@@ -4,7 +4,7 @@ import BillboardCard from './BillboardCard';
 import { getOfferDistance, getTimeRemaining } from '../utils/formatters';
 import {
   Search,
-  Map,
+  Map as MapIcon,
   MapPin,
   Layers,
   X,
@@ -82,7 +82,14 @@ export default function BillboardShowcase() {
     [offersWithDistance]
   );
 
-  const filteredOffers = useMemo(() => {
+  // Filter dropdowns (open downward below the field)
+  const [openFilter, setOpenFilter] = useState(null);
+  const [shopFilter, setShopFilter] = useState({ category: 'all', name: 'all' });
+  const searchPanelRef = useRef(null);
+
+  const selectedShop = shopFilter.category === selectedCategory ? shopFilter.name : 'all';
+
+  const baseFilteredOffers = useMemo(() => {
     return offersWithDistance
       .filter((offer) => {
         if (isNearbyActive) {
@@ -140,9 +147,24 @@ export default function BillboardShowcase() {
       });
   }, [offersWithDistance, isNearbyActive, selectedCategory, selectedDistrict, locationQuery, searchQuery, sortBy]);
 
-  const hasActiveFilters =
+  const relatedShops = useMemo(() => {
+    if (selectedCategory === 'all') return [];
+    const map = new Map();
+    baseFilteredOffers.forEach((offer) => {
+      const name = (offer.shopName || '').trim();
+      if (!name) return;
+      map.set(name, (map.get(name) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
+  }, [baseFilteredOffers, selectedCategory]);
+
+  const filteredOffers = useMemo(() => {
+    if (selectedShop === 'all') return baseFilteredOffers;
+    return baseFilteredOffers.filter((offer) => (offer.shopName || '').trim() === selectedShop);
+  }, [baseFilteredOffers, selectedShop]);
+
+  const hasOtherFilters =
     searchQuery.trim() !== '' ||
-    selectedCategory !== 'all' ||
     selectedDistrict !== 'all' ||
     locationQuery !== 'all' ||
     isNearbyActive;
@@ -158,8 +180,6 @@ export default function BillboardShowcase() {
   };
 
   // Filter dropdowns (open downward below the field)
-  const [openFilter, setOpenFilter] = useState(null);
-  const searchPanelRef = useRef(null);
 
   useEffect(() => {
     if (!openFilter) return;
@@ -367,7 +387,7 @@ export default function BillboardShowcase() {
                 openFilter === 'district' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
               }`}
             >
-              <Map className="w-4 h-4 text-[#0E7A53] shrink-0" />
+              <MapIcon className="w-4 h-4 text-[#0E7A53] shrink-0" />
               <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedDistrictName}</span>
               <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'district' ? 'rotate-180' : ''}`} />
             </button>
@@ -440,7 +460,7 @@ export default function BillboardShowcase() {
               onClick={() => setOpenFilter(openFilter === 'location' ? null : 'location')}
               aria-haspopup="listbox"
               aria-expanded={openFilter === 'location'}
-              aria-label="Location"
+              aria-label={t('search.locationLabel')}
               className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
                 openFilter === 'location' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
               }`}
@@ -450,7 +470,7 @@ export default function BillboardShowcase() {
               <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'location' ? 'rotate-180' : ''}`} />
             </button>
             {openFilter === 'location' && (
-              <div role="listbox" aria-label="Location" className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
+              <div role="listbox" aria-label={t('search.locationLabel')} className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
                 {locationOptions.map((loc) => {
                   const isSelected = locationQuery === loc.value;
                   return (
@@ -477,7 +497,7 @@ export default function BillboardShowcase() {
             type="button"
             onClick={requestNearbyLocation}
             disabled={isLocating}
-            className={`h-12 px-4 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-1.5 border transition ${
+            className={`hidden md:inline-flex h-12 px-4 rounded-2xl text-sm font-bold items-center justify-center gap-1.5 border transition ${
               isNearbyActive
                 ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
                 : 'bg-white text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50'
@@ -494,10 +514,10 @@ export default function BillboardShowcase() {
 
           <button
             type="submit"
-            className="h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
+            className="col-span-2 md:col-span-1 h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
           >
             <Search className="w-4 h-4" />
-            <span className="hidden lg:inline">{t('search.button')}</span>
+            <span className="md:hidden lg:inline">{t('search.button')}</span>
           </button>
         </form>
       </div>
@@ -605,8 +625,49 @@ export default function BillboardShowcase() {
             </div>
           )}
 
-          {/* Active filters */}
-          {hasActiveFilters && (
+          {/* Related shop names when a category is selected */}
+          {selectedCategory !== 'all' && relatedShops.length > 0 && (
+            <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar animate-fade-in">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5F6B64] shrink-0">
+                <Store className="w-3.5 h-3.5 text-[#0E7A53]" />
+                {t('board.shops')}
+              </span>
+              {relatedShops.map(({ name, count }) => {
+                const isSelected = selectedShop === name;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() =>
+                      setShopFilter({
+                        category: selectedCategory,
+                        name: isSelected ? 'all' : name,
+                      })
+                    }
+                    className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
+                      isSelected
+                        ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
+                        : 'bg-white text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50 hover:bg-[#E6F4EE]/50'
+                    }`}
+                  >
+                    <span>{name}</span>
+                    {count > 1 && (
+                      <span
+                        className={`text-[10px] font-bold rounded-full px-1.5 py-0.5 ${
+                          isSelected ? 'bg-white/20 text-white' : 'bg-[#F5F6F3] text-[#5F6B64]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Active filters (only shown for non-category filters) */}
+          {hasOtherFilters && (
             <div className="mt-3 flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white border border-[#E5EAE6] text-xs">
               <span className="text-[#5F6B64] font-medium">{t('board.filters')}</span>
               {searchQuery.trim() !== '' && (
@@ -621,16 +682,10 @@ export default function BillboardShowcase() {
                   <button onClick={() => setSelectedDistrict('all')} aria-label="Clear district filter"><X className="w-3 h-3" /></button>
                 </span>
               )}
-              {selectedCategory !== 'all' && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
-                  {categories.find((c) => c.id === selectedCategory)?.name || selectedCategory}
-                  <button onClick={() => setSelectedCategory('all')} aria-label="Clear category filter"><X className="w-3 h-3" /></button>
-                </span>
-              )}
               {locationQuery !== 'all' && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4EE] text-[#0B6243] px-2.5 py-1 font-semibold">
                   {locationQuery}
-                  <button onClick={() => setLocationQuery('all')} aria-label="Clear location filter"><X className="w-3 h-3" /></button>
+                  <button onClick={() => setLocationQuery('all')} aria-label="Clear shopping center name filter"><X className="w-3 h-3" /></button>
                 </span>
               )}
               {isNearbyActive && (
@@ -639,7 +694,13 @@ export default function BillboardShowcase() {
                   <button onClick={() => setIsNearbyActive(false)} aria-label="Clear nearby filter"><X className="w-3 h-3" /></button>
                 </span>
               )}
-              <button onClick={clearAllFilters} className="ml-auto inline-flex items-center gap-1.5 text-[#5F6B64] hover:text-[#10231A] font-semibold">
+              <button
+                onClick={() => {
+                  setShopFilter({ category: 'all', name: 'all' });
+                  clearAllFilters();
+                }}
+                className="ml-auto inline-flex items-center gap-1.5 text-[#5F6B64] hover:text-[#10231A] font-semibold"
+              >
                 <RotateCcw className="w-3 h-3" /> {t('board.resetAll')}
               </button>
             </div>

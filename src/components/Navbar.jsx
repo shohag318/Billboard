@@ -10,8 +10,35 @@ import {
   Store,
   LayoutList,
   ChevronDown,
+  Flame,
+  Tag,
+  Utensils,
+  ShoppingBag,
+  Cpu,
+  Sparkles,
+  Home,
 } from 'lucide-react';
 import BrandMark from './common/BrandMark';
+
+const CATEGORY_ICONS = {
+  Flame,
+  Tag,
+  Utensils,
+  ShoppingBag,
+  Cpu,
+  Sparkles,
+  Home,
+};
+
+function isClearanceOffer(offer) {
+  const tag = (offer.tag || '').toLowerCase();
+  return (
+    offer.category === 'clearance' ||
+    tag.includes('clearance') ||
+    tag.includes('stock') ||
+    tag.includes('overstock')
+  );
+}
 
 export default function Navbar() {
   const {
@@ -22,7 +49,10 @@ export default function Navbar() {
     handlePostOfferClick,
     setIsMyOffersOpen,
     myOfferIds,
-    siteConfig,
+    offers,
+    categories,
+    selectedCategory,
+    setSelectedCategory,
     language,
     setLanguage,
     t,
@@ -64,24 +94,32 @@ export default function Navbar() {
     window.setTimeout(() => document.getElementById('billboard-search')?.focus(), 350);
   };
 
-  const scrollToCategories = () => {
+  const handleSelectCategory = (categoryId) => {
+    setSelectedCategory(categoryId);
     setMobileMenuOpen(false);
-    document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('deals')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const liveOffers = (offers || []).filter((o) => o.status !== 'inactive' && o.active !== false);
+
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-[#E5EAE6]/80 bg-white/90 backdrop-blur-xl text-[#10231A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <a href="#top" aria-label={t('nav.home')} className="shrink-0 rounded-xl">
-          <BrandMark />
-        </a>
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="lg:hidden -ml-2 p-2.5 rounded-xl hover:bg-[#10231A]/5 transition shrink-0"
+            aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
 
-        {/* Desktop links */}
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1 text-sm font-semibold">
-          <a href="#deals" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.liveDeals')}</a>
-          <button onClick={scrollToCategories} className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.categories')}</button>
-          <a href="#how-it-works" className="px-3.5 py-2 rounded-full hover:bg-[#10231A]/5 transition">{t('nav.forShops')}</a>
-        </nav>
+          <a href="#top" aria-label={t('nav.home')} className="shrink-0 rounded-xl">
+            <BrandMark />
+          </a>
+        </div>
 
         <div className="flex items-center gap-2">
           {/* Language toggle: English / Bengali */}
@@ -123,18 +161,7 @@ export default function Navbar() {
           >
             <Search className="w-4 h-4" />
             <span className="hidden md:inline">{t('nav.searchDeals')}</span>
-            <span className="hidden md:inline text-[10px] font-mono px-1.5 py-0.5 rounded border border-[#DDE3DE] text-[#8A968F]">⌘K</span>
           </button>
-
-          {siteConfig?.showPostOfferBtn !== false && (
-            <button
-              onClick={handlePostOfferClick}
-              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-[#10231A] text-white text-sm font-bold hover:bg-[#1b3929] active:scale-[0.98] transition shadow-sm"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>{siteConfig?.headerCtaText || t('nav.postOffer')}</span>
-            </button>
-          )}
 
           {currentUser ? (
             <div className="relative" ref={userMenuRef}>
@@ -189,43 +216,80 @@ export default function Navbar() {
               <LogIn className="w-4 h-4" /> {t('nav.login')}
             </button>
           )}
-
-          <button
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            className="lg:hidden p-2.5 rounded-xl hover:bg-[#10231A]/5 transition"
-            aria-label={mobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile menu sheet */}
+      {/* Mobile left-side menu drawer: All Categories list only */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E5EAE6] bg-white px-4 pb-5 pt-3 space-y-1 shadow-lg animate-fade-in">
-          <a href="#deals" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <Search className="w-4 h-4 text-[#0E7A53]" /> {t('nav.liveDeals')}
-          </a>
-          <button onClick={scrollToCategories} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <LayoutList className="w-4 h-4 text-[#0E7A53]" /> {t('nav.browseCategories')}
-          </button>
-          <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-[#F5F6F3] text-sm font-semibold">
-            <Store className="w-4 h-4 text-[#0E7A53]" /> {t('nav.forShopOwners')}
-          </a>
-
-          {!currentUser && (
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <button onClick={() => { openAuthModal('login'); setMobileMenuOpen(false); }} className="py-2.5 rounded-xl border border-[#DDE3DE] text-sm font-semibold">
-                {t('nav.login')}
-              </button>
-              <button onClick={() => { openAuthModal('signup'); setMobileMenuOpen(false); }} className="py-2.5 rounded-xl bg-[#0E7A53] text-white text-sm font-bold">
-                {t('nav.signUpFree')}
+        <div className="lg:hidden fixed inset-0 z-50 flex animate-fade-in">
+          <aside
+            aria-label={t('nav.browseCategories')}
+            className="relative w-72 max-w-[82vw] h-full bg-white border-r border-[#E5EAE6] shadow-2xl flex flex-col"
+          >
+            <div className="h-16 px-4 flex items-center justify-end border-b border-[#E5EAE6] shrink-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label={t('nav.closeMenu')}
+                className="p-2 rounded-xl text-[#5F6B64] hover:text-[#10231A] hover:bg-[#F5F6F3] transition"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
-          )}
+            <div className="p-3 space-y-1 flex-1 overflow-y-auto overscroll-contain">
+              {(categories || []).map((category) => {
+                const isSelected = selectedCategory === category.id;
+                const Icon = CATEGORY_ICONS[category.icon] || LayoutList;
+                const count = category.id === 'all'
+                  ? liveOffers.length
+                  : category.id === 'clearance'
+                  ? liveOffers.filter(isClearanceOffer).length
+                  : liveOffers.filter((o) => o.category === category.id).length;
+
+                return (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => handleSelectCategory(category.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition ${
+                      isSelected
+                        ? 'bg-[#10231A] text-white'
+                        : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                    }`}
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isSelected
+                          ? 'text-[#C7F284]'
+                          : category.id === 'clearance'
+                          ? 'text-rose-500'
+                          : 'text-[#0E7A53]'
+                      }`}
+                    />
+                    <span className="truncate">{category.name}</span>
+                    <span
+                      className={`ml-auto text-[11px] font-bold rounded-full px-2 py-0.5 ${
+                        isSelected
+                          ? 'bg-white/15 text-white'
+                          : 'bg-[#F5F6F3] text-[#5F6B64]'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+          <button
+            type="button"
+            aria-label={t('nav.closeMenu')}
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex-1 bg-black/40 backdrop-blur-[1px]"
+          />
         </div>
       )}
-    </header>
+    </>
   );
 }
