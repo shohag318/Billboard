@@ -137,36 +137,36 @@ export default function Navbar() {
           </a>
         </div>
 
-        {/* Live search input in header (tablet & desktop) */}
-        <form
-          onSubmit={handleSearchSubmit}
-          role="search"
-          className="hidden lg:flex flex-1 min-w-0 max-w-md items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
-        >
-          <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
-          <input
-            ref={searchInputRef}
-            id="billboard-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('search.placeholder')}
-            aria-label={t('search.label')}
-            className="w-full min-w-0 bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label={t('search.clear')}
-              className="p-0.5 text-[#5F6B64] hover:text-[#10231A]"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </form>
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Live search input in header (desktop) */}
+          <form
+            onSubmit={handleSearchSubmit}
+            role="search"
+            className="hidden lg:flex w-52 xl:w-72 items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
+          >
+            <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
+            <input
+              ref={searchInputRef}
+              id="billboard-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('search.placeholder')}
+              aria-label={t('search.label')}
+              className="w-full min-w-0 bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={t('search.clear')}
+                className="p-0.5 text-[#5F6B64] hover:text-[#10231A]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </form>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Mobile search toggle */}
           <button
             type="button"
