@@ -19,7 +19,8 @@ import {
   ExternalLink,
   ShoppingBag,
   Calendar,
-  Link
+  Link,
+  MapPin
 } from 'lucide-react';
 import { 
   getTimeRemaining, 
@@ -44,10 +45,13 @@ export default function MyOffersModal() {
     handlePostOfferClick,
     currentUser,
     shopDisplayName,
-    categories,
-    availableLocations
+    categories
   } = useBillboard();
 
+  const savedLocation = (currentUser?.location || '').trim();
+  const savedAddress = (currentUser?.address || '').trim();
+  const savedLocationLabel = [savedAddress, savedLocation].filter(Boolean).join(', ');
+  const hasSavedAddress = Boolean(savedLocationLabel);
 
   // State for editing
   const [editingOfferId, setEditingOfferId] = useState(null);
@@ -182,8 +186,7 @@ export default function MyOffersModal() {
     if (!editForm.shopName?.trim()) errors.shopName = 'Shop name is required';
     if (!editForm.headline?.trim()) errors.headline = 'Headline is required';
     if (!editForm.discount?.trim()) errors.discount = 'Discount text is required';
-    if (!editForm.location) errors.location = 'Location is required';
-    if (!editForm.address?.trim()) errors.address = 'Address is required';
+    if (!hasSavedAddress) errors.shopAddress = true;
 
 
     if (Object.keys(errors).length > 0) {
@@ -205,6 +208,8 @@ export default function MyOffersModal() {
 
     const updatedData = {
       ...editForm,
+      location: savedLocation,
+      address: savedAddress,
       expiresAt,
       durationHours: calculatedDurationHours,
       channels,
@@ -438,42 +443,32 @@ export default function MyOffersModal() {
                         {editErrors.discount && <p className="text-rose-500 text-[11px] mt-0.5">{editErrors.discount}</p>}
                       </div>
 
-                      {/* Shop Location (Dropdown) */}
+                      {/* Shop Location (Read-only from account) */}
                       <div>
                         <label className="block font-semibold text-[#0F1B15] mb-1">
-                          Shop Location <span className="text-rose-500">*</span>
+                          Shop Location
                         </label>
-                        <select
-                          name="location"
-                          value={editForm.location || ''}
-                          onChange={handleEditChange}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DDE3DE] text-xs text-[#0F1B15] focus:outline-none focus:border-[#0E7A53]"
-                        >
-                          <option value="">Select Location...</option>
-                          {availableLocations.map(loc => (
-                            <option key={loc} value={loc}>{loc}</option>
-                          ))}
-                        </select>
-                        {editErrors.location && <p className="text-rose-500 text-[11px] mt-0.5">{editErrors.location}</p>}
+                        <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F5F6F3] border border-[#DDE3DE] text-xs text-[#0F1B15]">
+                          <MapPin className="w-3.5 h-3.5 shrink-0 text-[#5F6B64]" />
+                          <span className="truncate">{savedLocation || ''}</span>
+                        </div>
                       </div>
 
-                      {/* Store Address (Text Input) */}
+                      {/* Shop Address (Read-only from account) */}
                       <div>
                         <label className="block font-semibold text-[#0F1B15] mb-1">
-                          Shop Address <span className="text-rose-500">*</span>
+                          Shop Address
                         </label>
-                        <input
-                          type="text"
-                          name="address"
-                          value={editForm.address || ''}
-                          onChange={handleEditChange}
-                          placeholder="e.g. 142 Bleecker St, Suite 10"
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#DDE3DE] text-xs text-[#0F1B15] focus:outline-none focus:border-[#0E7A53]"
-                        />
-                        {editErrors.address && <p className="text-rose-500 text-[11px] mt-0.5">{editErrors.address}</p>}
+                        <div className="flex items-start gap-1.5 px-3 py-2 rounded-xl bg-[#F5F6F3] border border-[#DDE3DE] text-xs text-[#0F1B15]">
+                          <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#5F6B64]" />
+                          <span className="truncate">{savedAddress || 'No saved shop address'}</span>
+                        </div>
+                        {!hasSavedAddress && (
+                          <p className="text-[11px] text-amber-700 mt-1">
+                            Add a shop address in your shop profile to edit this offer.
+                          </p>
+                        )}
                       </div>
-
-
 
                       {/* Billboard Run Duration & Expiry Date (Calendar Supported) */}
                       <div className="sm:col-span-2 p-3 rounded-2xl bg-[#F5F6F3] border border-[#DDE3DE] space-y-2">
