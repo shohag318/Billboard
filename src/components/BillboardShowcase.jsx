@@ -480,22 +480,30 @@ export default function BillboardShowcase() {
         <form
           ref={searchPanelRef}
           onSubmit={handleSearchSubmit}
-          className="bg-white rounded-3xl border border-[#E5EAE6] shadow-lift p-2.5 sm:p-3 grid grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] gap-2"
+          className="bg-white rounded-[28px] border border-[#E5EAE6] shadow-lift p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-stretch gap-2"
           role="search"
         >
-          <div className="relative col-span-2 lg:col-span-1 min-w-0">
+          {/* District */}
+          <div className="relative flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setOpenFilter(openFilter === 'district' ? null : 'district')}
               aria-haspopup="listbox"
               aria-expanded={openFilter === 'district'}
               aria-label={t('search.districtLabel')}
-              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
-                openFilter === 'district' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
+              className={`w-full flex items-center gap-3 h-[62px] px-3.5 rounded-2xl border transition text-left ${
+                openFilter === 'district' ? 'border-[#0E7A53] bg-white shadow-sm' : 'border-transparent bg-[#F5F6F3] hover:bg-[#EEF1EE]'
               }`}
             >
-              <MapIcon className="w-4 h-4 text-[#0E7A53] shrink-0" />
-              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedDistrictName}</span>
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition ${
+                openFilter === 'district' ? 'bg-[#0E7A53] text-white' : 'bg-[#E6F4EE] text-[#0E7A53]'
+              }`}>
+                <MapIcon className="w-4 h-4" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5F6B64]">{t('search.districtLabel')}</span>
+                <span className="block truncate text-sm font-semibold text-[#10231A]">{selectedDistrictName}</span>
+              </span>
               <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'district' ? 'rotate-180' : ''}`} />
             </button>
             {openFilter === 'district' && (
@@ -522,58 +530,27 @@ export default function BillboardShowcase() {
             )}
           </div>
 
-          <div className="relative min-w-0">
-            <button
-              type="button"
-              onClick={() => setOpenFilter(openFilter === 'category' ? null : 'category')}
-              aria-haspopup="listbox"
-              aria-expanded={openFilter === 'category'}
-              aria-label="Category"
-              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
-                openFilter === 'category' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
-              }`}
-            >
-              <Layers className="w-4 h-4 text-[#0E7A53] shrink-0" />
-              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedCategoryName}</span>
-              <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'category' ? 'rotate-180' : ''}`} />
-            </button>
-            {openFilter === 'category' && (
-              <div role="listbox" aria-label="Category" className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
-                {categoryOptions.map((c) => {
-                  const isSelected = selectedCategory === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => { setSelectedCategory(c.id); setOpenFilter(null); }}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
-                        isSelected ? 'bg-[#E6F4EE] text-[#0B6243] font-bold' : 'text-[#10231A] hover:bg-[#F5F6F3]'
-                      }`}
-                    >
-                      <span className="truncate">{c.name}</span>
-                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="relative min-w-0">
+          {/* Shopping Center */}
+          <div className="relative flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setOpenFilter(openFilter === 'location' ? null : 'location')}
               aria-haspopup="listbox"
               aria-expanded={openFilter === 'location'}
               aria-label={t('search.locationLabel')}
-              className={`w-full flex items-center gap-2 h-12 px-3 rounded-2xl bg-[#F5F6F3] border transition min-w-0 text-left ${
-                openFilter === 'location' ? 'border-[#0E7A53] bg-white' : 'border-transparent'
+              className={`w-full flex items-center gap-3 h-[62px] px-3.5 rounded-2xl border transition text-left ${
+                openFilter === 'location' ? 'border-[#0E7A53] bg-white shadow-sm' : 'border-transparent bg-[#F5F6F3] hover:bg-[#EEF1EE]'
               }`}
             >
-              <MapPin className="w-4 h-4 text-[#0E7A53] shrink-0" />
-              <span className="flex-1 truncate text-sm font-medium text-[#10231A]">{selectedLocationName}</span>
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition ${
+                openFilter === 'location' ? 'bg-[#0E7A53] text-white' : 'bg-[#E6F4EE] text-[#0E7A53]'
+              }`}>
+                <MapPin className="w-4 h-4" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5F6B64]">{t('search.shoppingCenterLabel')}</span>
+                <span className="block truncate text-sm font-semibold text-[#10231A]">{selectedLocationName}</span>
+              </span>
               <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'location' ? 'rotate-180' : ''}`} />
             </button>
             {openFilter === 'location' && (
@@ -600,9 +577,56 @@ export default function BillboardShowcase() {
             )}
           </div>
 
+          {/* Category */}
+          <div className="relative flex-1 min-w-0">
+            <button
+              type="button"
+              onClick={() => setOpenFilter(openFilter === 'category' ? null : 'category')}
+              aria-haspopup="listbox"
+              aria-expanded={openFilter === 'category'}
+              aria-label={t('search.categoryLabel')}
+              className={`w-full flex items-center gap-3 h-[62px] px-3.5 rounded-2xl border transition text-left ${
+                openFilter === 'category' ? 'border-[#0E7A53] bg-white shadow-sm' : 'border-transparent bg-[#F5F6F3] hover:bg-[#EEF1EE]'
+              }`}
+            >
+              <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition ${
+                openFilter === 'category' ? 'bg-[#0E7A53] text-white' : 'bg-[#E6F4EE] text-[#0E7A53]'
+              }`}>
+                <Layers className="w-4 h-4" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#5F6B64]">{t('search.categoryLabel')}</span>
+                <span className="block truncate text-sm font-semibold text-[#10231A]">{selectedCategoryName}</span>
+              </span>
+              <ChevronDown className={`w-4 h-4 text-[#5F6B64] shrink-0 transition-transform ${openFilter === 'category' ? 'rotate-180' : ''}`} />
+            </button>
+            {openFilter === 'category' && (
+              <div role="listbox" aria-label={t('search.categoryLabel')} className="absolute left-0 right-0 top-full mt-2 z-50 max-h-64 overflow-y-auto rounded-2xl border border-[#E5EAE6] bg-white p-1.5 shadow-lift animate-fade-in">
+                {categoryOptions.map((c) => {
+                  const isSelected = selectedCategory === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => { setSelectedCategory(c.id); setOpenFilter(null); }}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+                        isSelected ? 'bg-[#E6F4EE] text-[#0B6243] font-bold' : 'text-[#10231A] hover:bg-[#F5F6F3]'
+                      }`}
+                    >
+                      <span className="truncate">{c.name}</span>
+                      {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <button
             type="submit"
-            className="col-span-2 lg:col-span-1 h-12 px-5 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition"
+            className="h-[62px] px-7 rounded-2xl bg-[#10231A] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:bg-[#1b3929] active:scale-[0.98] transition shrink-0"
           >
             <Search className="w-4 h-4" />
             <span>{t('search.button')}</span>
