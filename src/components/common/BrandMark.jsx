@@ -2,7 +2,7 @@ import React from 'react';
 import { Tv } from 'lucide-react';
 import { useBillboard } from '../../context/BillboardContext';
 
-export default function BrandMark({ variant = 'dark', size = 'md', hideWordmark = false }) {
+export default function BrandMark({ variant = 'dark', size = 'md', hideWordmark = false, wordmarkClassName = '' }) {
   const { siteConfig } = useBillboard();
   const brand = siteConfig?.brandName || 'Billboard';
   const isLight = variant === 'light';
@@ -25,7 +25,7 @@ export default function BrandMark({ variant = 'dark', size = 'md', hideWordmark 
         </span>
       )}
       {!hideWordmark && (
-        <span className={`font-display font-extrabold tracking-tight capitalize truncate ${textSize} ${isLight ? 'text-white' : 'text-[#10231A]'}`}>
+        <span className={`font-display font-extrabold tracking-tight capitalize truncate ${textSize} ${wordmarkClassName} ${isLight ? 'text-white' : 'text-[#10231A]'}`}>
           {brand}<span className={isLight ? 'text-[#C7F284]' : 'text-[#0E7A53]'}>.</span>
         </span>
       )}

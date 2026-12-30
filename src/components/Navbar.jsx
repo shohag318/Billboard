@@ -121,8 +121,8 @@ export default function Navbar() {
   return (
     <>
     <header className="fixed top-0 inset-x-0 z-40 border-b border-[#E5EAE6]/80 bg-white/95 backdrop-blur-xl text-[#10231A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center gap-2 sm:gap-3 lg:gap-4">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0 shrink">
           <button
             onClick={() => setMobileMenuOpen((open) => !open)}
             className="lg:hidden -ml-2 p-2.5 rounded-xl hover:bg-[#10231A]/5 transition shrink-0"
@@ -132,8 +132,8 @@ export default function Navbar() {
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <a href="#top" aria-label={t('nav.home')} className="shrink-0 rounded-xl">
-            <BrandMark />
+          <a href="#top" aria-label={t('nav.home')} className="min-w-0 shrink rounded-xl">
+            <BrandMark wordmarkClassName="hidden min-[480px]:inline" />
           </a>
         </div>
 
@@ -141,7 +141,7 @@ export default function Navbar() {
         <form
           onSubmit={handleSearchSubmit}
           role="search"
-          className="hidden sm:flex flex-1 max-w-md mx-2 items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
+          className="hidden lg:flex flex-1 min-w-0 max-w-md items-center gap-2 h-10 px-3.5 rounded-full bg-[#F5F6F3] border border-[#DDE3DE] focus-within:border-[#0E7A53] focus-within:bg-white transition"
         >
           <Search className="w-4 h-4 text-[#0E7A53] shrink-0" />
           <input
@@ -152,7 +152,7 @@ export default function Navbar() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('search.placeholder')}
             aria-label={t('search.label')}
-            className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
+            className="w-full min-w-0 bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -166,14 +166,14 @@ export default function Navbar() {
           )}
         </form>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Mobile search toggle */}
           <button
             type="button"
             onClick={() => setMobileSearchOpen((open) => !open)}
             aria-label={t('nav.searchDeals')}
             aria-expanded={mobileSearchOpen}
-            className={`sm:hidden inline-flex items-center justify-center h-10 w-10 rounded-full border transition ${
+            className={`lg:hidden shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-full border transition ${
               mobileSearchOpen
                 ? 'bg-[#10231A] text-white border-[#10231A]'
                 : 'bg-white/70 text-[#10231A] border-[#DDE3DE]'
@@ -187,7 +187,7 @@ export default function Navbar() {
             onClick={handleNearMy}
             disabled={isLocating}
             aria-pressed={isNearbyActive}
-            className={`hidden md:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full text-sm font-bold border transition disabled:opacity-70 ${
+            className={`hidden md:inline-flex shrink-0 items-center gap-1.5 h-10 px-3.5 rounded-full text-sm font-bold border transition disabled:opacity-70 whitespace-nowrap ${
               isNearbyActive
                 ? 'bg-[#0E7A53] text-white border-[#0E7A53]'
                 : 'bg-white/70 text-[#10231A] border-[#DDE3DE] hover:border-[#0E7A53]/50'
@@ -204,7 +204,7 @@ export default function Navbar() {
 
           {/* Language toggle: English / Bengali */}
           <div
-            className="inline-flex items-center h-10 p-1 rounded-full border border-[#DDE3DE] bg-white/70 text-[11px] font-bold"
+            className="inline-flex shrink-0 items-center h-10 p-1 rounded-full border border-[#DDE3DE] bg-white/70 text-[11px] font-bold"
             role="group"
             aria-label="Language"
           >
@@ -235,10 +235,10 @@ export default function Navbar() {
           </div>
 
           {currentUser ? (
-            <div className="relative" ref={userMenuRef}>
+            <div className="relative shrink-0" ref={userMenuRef}>
               <button
                 onClick={() => setUserMenuOpen((open) => !open)}
-                className="flex items-center gap-2 h-10 pl-1.5 pr-2.5 rounded-full border border-[#DDE3DE] bg-white hover:border-[#10231A]/30 transition"
+                className="flex shrink-0 items-center gap-2 h-10 pl-1.5 pr-2.5 rounded-full border border-[#DDE3DE] bg-white hover:border-[#10231A]/30 transition"
                 aria-label={t('nav.accountMenu')}
               >
                 <span className="w-7 h-7 rounded-full bg-[#0E7A53] text-white flex items-center justify-center text-xs font-bold">
@@ -282,7 +282,7 @@ export default function Navbar() {
           ) : (
             <button
               onClick={() => openAuthModal('login')}
-              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold hover:bg-[#10231A]/5 transition"
+              className="hidden sm:inline-flex shrink-0 items-center gap-1.5 h-10 px-4 rounded-full text-sm font-semibold hover:bg-[#10231A]/5 transition whitespace-nowrap"
             >
               <LogIn className="w-4 h-4" /> {t('nav.login')}
             </button>
@@ -292,7 +292,7 @@ export default function Navbar() {
 
       {/* Mobile expandable search bar under fixed header */}
       {mobileSearchOpen && (
-        <div className="sm:hidden border-t border-[#E5EAE6] bg-white px-4 py-2.5 animate-fade-in">
+        <div className="lg:hidden border-t border-[#E5EAE6] bg-white px-4 py-2.5 animate-fade-in">
           <form
             onSubmit={handleSearchSubmit}
             role="search"
@@ -306,7 +306,7 @@ export default function Navbar() {
               placeholder={t('search.placeholder')}
               aria-label={t('search.label')}
               autoFocus
-              className="w-full bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
+              className="w-full min-w-0 bg-transparent text-sm text-[#10231A] placeholder-[#7A8780] focus:outline-none"
             />
             {searchQuery && (
               <button
